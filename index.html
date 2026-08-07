@@ -17,7 +17,7 @@
     .tab-content.active { display: block; }
   </style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
+<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between" onload="initApp()">
 
   <!-- Header -->
   <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-50">
@@ -29,8 +29,10 @@
           <span class="text-xs text-indigo-400">آموزش آلمانی</span>
         </div>
       </div>
-      <div class="bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-2">
-        <span class="text-amber-400 font-bold text-sm">⚡ <span id="score">۰</span></span>
+      <div class="bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-3">
+        <span class="text-amber-400 font-bold text-sm">⚡ <span id="header-score">۰</span></span>
+        <div class="w-px h-4 bg-slate-700"></div>
+        <span class="text-yellow-400 font-bold text-sm">🪙 <span id="header-coins">۰</span></span>
       </div>
     </div>
   </header>
@@ -43,7 +45,7 @@
       <div class="space-y-2">
         <div class="flex justify-between text-xs text-slate-400">
           <span>پیشرفت واژگان</span>
-          <span id="progress-text">۱ از ۵</span>
+          <span id="progress-text">۱ از ۱۵</span>
         </div>
         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
           <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300 w-1/5"></div>
@@ -52,8 +54,6 @@
 
       <div id="card" onclick="toggleCard()" class="card-flip w-full h-72 cursor-pointer relative">
         <div class="card-inner w-full h-full text-center rounded-3xl border border-slate-700 bg-slate-800 p-6 flex flex-col justify-between items-center shadow-2xl">
-          
-          <!-- Front -->
           <div class="card-front p-6 flex flex-col justify-between items-center bg-slate-800 rounded-3xl">
             <span class="text-xs font-bold px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-full" id="article">Der</span>
             <div>
@@ -64,8 +64,6 @@
               🔊 پخش تلفظ
             </button>
           </div>
-
-          <!-- Back -->
           <div class="card-back p-6 flex flex-col justify-between items-center bg-indigo-950 rounded-3xl border border-indigo-500/30">
             <span class="text-xs text-slate-400">ترجمه فارسی</span>
             <div>
@@ -74,7 +72,6 @@
             </div>
             <span class="text-xs text-indigo-300">برای چرخش کلیک کنید</span>
           </div>
-
         </div>
       </div>
 
@@ -82,7 +79,7 @@
           ❌ بلد نبودم
         </button>
         <button type="button" onclick="nextCard(true)" class="py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold shadow-lg transition active:scale-95">
-          ✅ بلد بودم (+۱۰)
+          ✅ یاد گرفتم (+۱۰⚡ +۲🪙)
         </button>
       </div>
     </section>
@@ -95,40 +92,103 @@
           <p class="text-slate-400 text-sm mb-1">معادل آلمانی واژه زیر را بنویسید:</p>
           <h3 id="type-target-fa" class="text-3xl font-black text-emerald-400">سیب</h3>
         </div>
-        
         <input type="text" id="type-input" placeholder="کلمه آلمانی..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg text-white focus:outline-none focus:border-indigo-500" dir="ltr" />
-        
         <button type="button" onclick="checkTyping()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg active:scale-95 transition">
-          بررسی پاسخ
+          بررسی پاسخ (+۱۵⚡ +۵🪙)
         </button>
-
         <p id="type-feedback" class="text-sm font-bold h-6"></p>
       </div>
     </section>
 
-    <!-- TAB 3: PODCAST -->
-    <section id="tab-podcast" class="tab-content text-center py-12 space-y-4">
-      <div class="text-5xl">🎧</div>
-      <h2 class="text-2xl font-bold">پادکست‌های آموزشی</h2>
-      <span class="inline-block bg-amber-500/10 text-amber-400 border border-amber-500/20 px-4 py-1 rounded-full text-xs font-bold">بزودی...</span>
-      <p class="text-slate-400 text-sm">بخش شنیداری به‌زودی فعال خواهد شد.</p>
-    </section>
-
-    <!-- TAB 4: PROFILE -->
-    <section id="tab-profile" class="tab-content space-y-6">
+    <!-- TAB 3: STORE -->
+    <section id="tab-store" class="tab-content space-y-6">
       <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-6">
-        <div class="flex items-center gap-4">
-          <div class="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl font-black text-white">ز</div>
-          <div>
-            <h3 class="text-xl font-bold text-white">زبان‌آموز هوشیار</h3>
-            <p class="text-xs text-slate-400">سطح: A1 آلمانی</p>
+        <div class="text-center">
+          <h2 class="text-2xl font-bold">فروشگاه هوشیار</h2>
+          <p class="text-sm text-slate-400 mt-1">سکه جمع کنید و آیتم بخرید!</p>
+          <div class="mt-4 inline-block bg-slate-900 px-4 py-2 rounded-xl border border-slate-700">
+            موجودی شما: <span class="text-yellow-400 font-bold">🪙 <span id="store-coins">۰</span></span>
           </div>
         </div>
-        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
-          <span class="text-xs text-slate-400">امتیاز کل شما</span>
-          <p id="profile-score" class="text-3xl font-black text-amber-400 mt-1">۰</p>
+
+        <div class="space-y-3">
+          <!-- Store Item -->
+          <div class="flex items-center justify-between bg-slate-900/50 p-4 rounded-2xl border border-slate-700">
+            <div class="flex items-center gap-3">
+              <div class="text-3xl">👑</div>
+              <div>
+                <h4 class="font-bold text-sm">اکانت ویژه (VIP)</h4>
+                <p class="text-[10px] text-slate-400">باز شدن تمام دروس سطح A1</p>
+              </div>
+            </div>
+            <button class="bg-slate-800 text-yellow-400 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-600">۱۰۰۰ 🪙</button>
+          </div>
+          <!-- Store Item -->
+          <div class="flex items-center justify-between bg-slate-900/50 p-4 rounded-2xl border border-slate-700">
+            <div class="flex items-center gap-3">
+              <div class="text-3xl">🎴</div>
+              <div>
+                <h4 class="font-bold text-sm">پک ۱۰۰ کلمه جدید</h4>
+                <p class="text-[10px] text-slate-400">کلمات پرکاربرد روزمره</p>
+              </div>
+            </div>
+            <button class="bg-slate-800 text-yellow-400 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-600">۵۰۰ 🪙</button>
+          </div>
+        </div>
+
+        <!-- Gift Code Section -->
+        <div class="pt-4 border-t border-slate-700 space-y-3">
+          <p class="text-sm font-bold text-center">ثبت کد هدیه</p>
+          <div class="flex gap-2">
+            <input type="text" id="gift-code-input" placeholder="مثال: GIFT100" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 text-center text-sm focus:outline-none focus:border-indigo-500 uppercase" dir="ltr" />
+            <button type="button" onclick="redeemCode()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold active:scale-95 transition">ثبت</button>
+          </div>
+          <p id="gift-feedback" class="text-xs text-center h-4"></p>
+        </div>
+      </div></section>
+
+    <!-- TAB 4: PROFILE / AUTH -->
+    <section id="tab-profile" class="tab-content space-y-6">
+      
+      <!-- User Data View -->
+      <div id="profile-view" class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-6 hidden">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-4">
+            <div class="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl font-black text-white">ز</div>
+            <div>
+              <h3 class="text-lg font-bold text-white truncate w-32" id="profile-email">کاربر هوشیار</h3>
+              <p class="text-xs text-slate-400">سطح: A1 آلمانی</p>
+            </div>
+          </div>
+          <button onclick="logout()" class="text-xs bg-rose-500/10 text-rose-400 px-3 py-1 rounded-lg border border-rose-500/20">خروج</button>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+            <span class="text-xs text-slate-400">امتیاز کل</span>
+            <p id="profile-score" class="text-2xl font-black text-amber-400 mt-1">۰</p>
+          </div>
+          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
+            <span class="text-xs text-slate-400">سکه طلا</span>
+            <p id="profile-coins" class="text-2xl font-black text-yellow-400 mt-1">۰</p>
+          </div>
         </div>
       </div>
+
+      <!-- Login View -->
+      <div id="login-view" class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-4">
+        <div class="text-center space-y-1">
+          <div class="text-4xl">🔐</div>
+          <h2 class="text-lg font-bold">ورود به حساب کاربری</h2>
+          <p class="text-xs text-slate-400">برای ذخیره همیشگی اطلاعات، وارد شوید</p>
+        </div>
+        <input type="email" id="auth-email" placeholder="ایمیل خود را وارد کنید..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm focus:outline-none focus:border-indigo-500" dir="ltr" />
+        <input type="password" id="auth-password" placeholder="رمز عبور..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm focus:outline-none focus:border-indigo-500" dir="ltr" />
+        <button type="button" onclick="login()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg active:scale-95 transition">
+          ثبت‌نام / ورود
+        </button>
+      </div>
+
     </section>
 
   </main>
@@ -136,44 +196,135 @@
   <!-- Navigation Bar -->
   <nav class="bg-slate-800 border-t border-slate-700 sticky bottom-0 z-50">
     <div class="max-w-md mx-auto grid grid-cols-4 text-center py-3">
-      <button type="button" onclick="switchTab('vocab')" id="nav-vocab" class="text-indigo-400 text-xs font-bold">📖 واژگان</button>
-      <button type="button" onclick="switchTab('practice')" id="nav-practice" class="text-slate-400 text-xs font-bold">✍️ تمرین</button>
-      <button type="button" onclick="switchTab('podcast')" id="nav-podcast" class="text-slate-400 text-xs font-bold">🎧 پادکست</button>
-      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="text-slate-400 text-xs font-bold">👤 پروفایل</button>
+      <button type="button" onclick="switchTab('vocab')" id="nav-vocab" class="text-indigo-400 text-[11px] font-bold">📖 واژگان</button>
+      <button type="button" onclick="switchTab('practice')" id="nav-practice" class="text-slate-400 text-[11px] font-bold">✍️ تمرین</button>
+      <button type="button" onclick="switchTab('store')" id="nav-store" class="text-slate-400 text-[11px] font-bold">🛒 فروشگاه</button>
+      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="text-slate-400 text-[11px] font-bold">👤 پروفایل</button>
     </div>
   </nav>
 
   <script>
+    // گسترش دیتابیس کلمات (۱۵ کلمه پرکاربرد)
     var words = [
       { article: "Der", de: "Apfel", fa: "سیب", phonetic: "/ˈapfəl/", example: "Ich esse einen Apfel." },
       { article: "Das", de: "Buch", fa: "کتاب", phonetic: "/buːx/", example: "Das Buch ist gut." },
       { article: "Die", de: "Katze", fa: "گربه", phonetic: "/ˈkat͡sə/", example: "Die Katze schläft." },
       { article: "Der", de: "Tisch", fa: "میز", phonetic: "/tɪʃ/", example: "Der Tisch ist groß." },
-      { article: "Das", de: "Haus", fa: "خانه", phonetic: "/haʊ̯s/", example: "Mein Haus ist schön." }];
+      { article: "Das", de: "Haus", fa: "خانه", phonetic: "/haʊ̯s/", example: "Mein Haus ist schön." },
+      { article: "Der", de: "Hund", fa: "سگ", phonetic: "/hʊnt/", example: "Der Hund bellt laut." },
+      { article: "Das", de: "Auto", fa: "ماشین", phonetic: "/ˈaʊ̯to/", example: "Ich habe ein Auto." },{ article: "Die", de: "Frau", fa: "زن", phonetic: "/fʁaʊ̯/", example: "Die Frau ist nett." },
+      { article: "Der", de: "Mann", fa: "مرد", phonetic: "/man/", example: "Der Mann arbeitet hier." },
+      { article: "Das", de: "Kind", fa: "کودک", phonetic: "/kɪnt/", example: "Das Kind spielt." },
+      { article: "Die", de: "Stadt", fa: "شهر", phonetic: "/ʃtat/", example: "Berlin ist eine Stadt." },
+      { article: "Das", de: "Wasser", fa: "آب", phonetic: "/ˈvasɐ/", example: "Ich trinke Wasser." },
+      { article: "Der", de: "Baum", fa: "درخت", phonetic: "/baʊ̯m/", example: "Der Baum ist grün." },
+      { article: "Das", de: "Brot", fa: "نان", phonetic: "/bʁoːt/", example: "Ich kaufe Brot." },
+      { article: "Die", de: "Milch", fa: "شیر", phonetic: "/mɪlç/", example: "Ich mag Milch." }
+    ];
 
+    // سیستم ذخیره‌سازی محلی (LocalStorage)
+    var userData = { score: 0, coins: 0, email: '', isLoggedIn: false, redeemedCodes: [] };
     var currentIndex = 0;
-    var score = 0;
     var currentPracticeWord = {};
 
+    function initApp() {
+      // بازیابی اطلاعات ذخیره شده
+      var savedData = localStorage.getItem('hoshiyar_db');
+      if (savedData) {
+        userData = JSON.parse(savedData);
+      }
+      updateAllUI();
+      checkAuthStatus();
+    }
+
+    function saveData() {
+      localStorage.setItem('hoshiyar_db', JSON.stringify(userData));
+      updateAllUI();
+    }
+
+    function updateAllUI() {
+      document.getElementById('header-score').innerText = userData.score;
+      document.getElementById('header-coins').innerText = userData.coins;
+      document.getElementById('store-coins').innerText = userData.coins;
+      document.getElementById('profile-score').innerText = userData.score;
+      document.getElementById('profile-coins').innerText = userData.coins;
+      if (userData.isLoggedIn) {
+        document.getElementById('profile-email').innerText = userData.email;
+      }
+    }
+
+    // Auth System
+    function checkAuthStatus() {
+      if (userData.isLoggedIn) {
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('profile-view').classList.remove('hidden');
+      } else {
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('profile-view').classList.add('hidden');
+      }
+    }
+
+    function login() {
+      var emailInput = document.getElementById('auth-email').value;
+      if (emailInput.includes('@')) {
+        userData.email = emailInput;
+        userData.isLoggedIn = true;
+        saveData();
+        checkAuthStatus();
+      } else {
+        alert("لطفاً یک ایمیل معتبر وارد کنید!");
+      }
+    }
+
+    function logout() {
+      userData.isLoggedIn = false;
+      userData.email = '';
+      saveData();
+      checkAuthStatus();
+    }
+
+    // Gift Code System
+    function redeemCode() {
+      var code = document.getElementById('gift-code-input').value.trim().toUpperCase();
+      var feedback = document.getElementById('gift-feedback');
+      
+      if (code === 'GIFT100') {
+        if (userData.redeemedCodes.includes(code)) {
+          feedback.className = "text-xs text-center h-4 text-rose-400 mt-2";
+          feedback.innerText = "این کد قبلاً استفاده شده است!";
+        } else {
+          userData.coins += 100;
+          userData.redeemedCodes.push(code);
+          feedback.className = "text-xs text-center h-4 text-emerald-400 mt-2";
+          feedback.innerText = "۱۰۰ سکه با موفقیت دریافت شد! 🎉";
+          saveData();
+        }
+      } else {
+        feedback.className = "text-xs text-center h-4 text-rose-400 mt-2";
+        feedback.innerText = "کد نامعتبر است.";
+      }
+    }
+
+    // Navigation and Tabs
     function switchTab(tabName) {
       var tabs = document.querySelectorAll('.tab-content');
       for (var i = 0; i < tabs.length; i++) {
         tabs[i].classList.remove('active');
       }
-
       var navBtns = document.querySelectorAll('nav button');
       for (var j = 0; j < navBtns.length; j++) {
-        navBtns[j].className = "text-slate-400 text-xs font-bold";
+        navBtns[j].className = "text-slate-400 text-[11px] font-bold";
       }
 
       document.getElementById('tab-' + tabName).classList.add('active');
-      document.getElementById('nav-' + tabName).className = "text-indigo-400 text-xs font-bold";
+      document.getElementById('nav-' + tabName).className = "text-indigo-400 text-[11px] font-bold";
 
-      if (tabName === 'practice') {
+      if (tabName === 'practice' && !currentPracticeWord.de) {
         setupTypingPractice();
       }
     }
 
+    // Flashcard System
     function toggleCard() {
       document.getElementById('card').classList.toggle('flipped');
     }
@@ -188,7 +339,6 @@
       
       document.getElementById('progress-text').innerText = (currentIndex + 1) + " از " + words.length;
       document.getElementById('progress-bar').style.width = (((currentIndex + 1) / words.length) * 100) + "%";
-
       document.getElementById('card').classList.remove('flipped');
     }
 
@@ -201,14 +351,15 @@
 
     function nextCard(known) {
       if (known) {
-        score += 10;
-        document.getElementById('score').innerText = score;
-        document.getElementById('profile-score').innerText = score;
+        userData.score += 10;
+        userData.coins += 2; // پاداش سکه برای یادگیری کارت
+        saveData();
       }
       currentIndex = (currentIndex + 1) % words.length;
       updateCard();
     }
 
+    // Typing Practice System
     function setupTypingPractice() {
       currentPracticeWord = words[Math.floor(Math.random() * words.length)];
       document.getElementById('type-target-fa').innerText = currentPracticeWord.fa;
@@ -223,9 +374,9 @@
       if (userInput === currentPracticeWord.de.toLowerCase()) {
         feedback.className = "text-sm font-bold h-6 text-emerald-400";
         feedback.innerText = "آفرین! درست بود 🎯";
-        score += 15;
-        document.getElementById('score').innerText = score;
-        document.getElementById('profile-score').innerText = score;
+        userData.score += 15;
+        userData.coins += 5; // پاداش سکه برای تایپ صحیح
+        saveData();
         setTimeout(setupTypingPractice, 1200);
       } else {
         feedback.className = "text-sm font-bold h-6 text-rose-400";
