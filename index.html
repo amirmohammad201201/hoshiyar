@@ -3,11 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>هوشیار | HOSHIYAR - آموزش زبان آلمانی</title>
+  <title>هوشیار | HOSHIYAR - آموزش آلمانی</title>
   <meta name="theme-color" content="#4f46e5">
-  <link rel="manifest" href="data:application/manifest+json,{%22name%22:%22%D9%87%D9%88%D8%B4%DB%8C%D8%A7%D8%B1%22,%22short_name%22:%22Hoshiyar%22,%22start_url%22:%22/%22,%22display%22:%22standalone%22,%22background_color%22:%22%230f172a%22,%22theme_color%22:%22%234f46e5%22}">
-  
-  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
@@ -19,6 +16,8 @@
     .card-flip.flipped .card-inner { transform: rotateY(180deg); }
     .card-front, .card-back { backface-visibility: hidden; }
     .card-back { transform: rotateY(180deg); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
   </style>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between">
@@ -27,17 +26,15 @@
   <header class="bg-slate-800/80 backdrop-blur border-b border-slate-700 sticky top-0 z-50">
     <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between">
       <div class="flex items-center gap-3">
-        <!-- Brand Logo Icon -->
-        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-xl text-white shadow-lg shadow-indigo-500/30 overflow-hidden border border-indigo-400/30">
+        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center font-black text-xl text-white shadow-lg shadow-indigo-500/30">
           🦉
         </div>
         <div>
-          <h1 class="font-extrabold text-lg leading-none tracking-wide text-white">HOSHIYAR</h1>
-          <span class="text-xs text-indigo-400 font-semibold">هوشیار • آموزش آلمانی</span>
+          <h1 class="font-extrabold text-lg leading-none text-white">HOSHIYAR</h1>
+          <span class="text-xs text-indigo-400 font-semibold">آموزش هوشمند آلمانی</span>
         </div>
       </div>
       
-      <!-- Stats -->
       <div class="flex items-center gap-3 bg-slate-900/60 px-3 py-1.5 rounded-full border border-slate-700/50">
         <div class="flex items-center gap-1 text-amber-400 font-bold text-sm">
           <i data-lucide="zap" class="w-4 h-4 fill-amber-400"></i>
@@ -52,16 +49,14 @@
     </div>
   </header>
 
-  <!-- Main Content Area -->
+  <!-- Main View Area -->
   <main class="max-w-md mx-auto w-full px-4 py-6 flex-1 flex flex-col justify-center">
 
-    <!-- Flashcard Section -->
-    <div id="flashcard-section" class="space-y-6">
-      
-      <!-- Progress Bar -->
+    <!-- TAB 1: VOCABULARY (FLASHCARDS) -->
+    <section id="tab-vocab" class="tab-content active space-y-6">
       <div class="space-y-2">
         <div class="flex justify-between text-xs text-slate-400">
-          <span>پیشرفت واژگان امروز</span>
+          <span>پیشرفت یادگیری</span>
           <span id="progress-text">۱ از ۵</span>
         </div>
         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
@@ -69,11 +64,9 @@
         </div>
       </div>
 
-      <!-- Card -->
-      <div id="card" class="card-flip w-full h-72 cursor-pointer">
+      <div id="card" onclick="toggleCard()" class="card-flip w-full h-72 cursor-pointer">
         <div class="card-inner relative w-full h-full text-center shadow-2xl rounded-3xl border border-slate-700/80 bg-slate-800/50 backdrop-blur">
           
-          <!-- Front -->
           <div class="card-front absolute inset-0 p-6 flex flex-col justify-between items-center rounded-3xl">
             <span class="text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 rounded-full" id="article">Der</span>
             <div class="space-y-2">
@@ -85,20 +78,17 @@
             </button>
           </div>
 
-          <!-- Back -->
-          <div class="card-back absolute inset-0 p-6 flex flex-col justify-between items-center bg-indigo-950/40 border border-indigo-500/30 rounded-3xl">
-            <span class="text-xs text-slate-400">ترجمه فارسی</span>
+          <div class="card-back absolute inset-0 p-6 flex flex-col justify-between items-center bg-indigo-950/40 border border-indigo-500/30 rounded-3xl"><span class="text-xs text-slate-400">ترجمه فارسی</span>
             <div class="space-y-3">
               <h3 class="text-3xl font-bold text-emerald-400" id="fa-word">سیب</h3>
               <p class="text-sm text-slate-300 bg-slate-900/60 p-3 rounded-xl border border-slate-800" id="example-sentence">Ich esse einen Apfel.</p>
             </div>
-            <span class="text-xs text-indigo-300">برای چرخش کارت کلیک کنید</span>
+            <span class="text-xs text-indigo-300">برای مشاهده واژه ضربه بزنید</span>
           </div>
 
         </div>
       </div>
 
-      <!-- Controls -->
       <div class="grid grid-cols-2 gap-4">
         <button onclick="nextCard(false)" class="py-3 px-4 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-slate-300 rounded-2xl font-bold flex items-center justify-center gap-2 transition active:scale-95">
           <i data-lucide="x" class="w-5 h-5 text-rose-400"></i>
@@ -109,30 +99,97 @@
           بلد بودم (+۱۰)
         </button>
       </div>
+    </section>
 
-    </div>
+    <!-- TAB 2: PRACTICE (TYPING TEST) -->
+    <section id="tab-practice" class="tab-content space-y-6">
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 text-center space-y-4">
+        <span class="text-xs text-indigo-400 font-bold bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">تمرین تایپ آلمانی</span>
+        <div class="space-y-1">
+          <p class="text-slate-400 text-sm">معادل آلمانی واژه زیر را تایپ کنید:</p>
+          <h3 id="type-target-fa" class="text-3xl font-black text-emerald-400">سیب</h3>
+        </div>
+        
+        <input type="text" id="type-input" placeholder="کلمه آلمانی را بنویسید..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg text-white focus:outline-none focus:border-indigo-500 transition" dir="ltr" />
+        
+        <button onclick="checkTyping()" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl font-bold shadow-lg shadow-indigo-600/30 transition active:scale-95">
+          بررسی پاسخ
+        </button>
+
+        <p id="type-feedback" class="text-sm font-semibold h-6"></p>
+      </div>
+    </section>
+
+    <!-- TAB 3: PODCAST (COMING SOON) -->
+    <section id="tab-podcast" class="tab-content text-center py-12 space-y-4">
+      <div class="w-20 h-20 bg-indigo-600/20 border border-indigo-500/30 rounded-3xl mx-auto flex items-center justify-center text-indigo-400">
+        <i data-lucide="headphones" class="w-10 h-10"></i>
+      </div>
+      <h2 class="text-2xl font-bold">پادکست‌های آموزشی</h2>
+      <span class="inline-block bg-amber-500/10 text-amber-400 border border-amber-500/20 px-4 py-1.5 rounded-full text-xs font-bold">بزودی...</span>
+      <p class="text-slate-400 text-sm max-w-xs mx-auto">پادکست‌های صوتی اختصاصی برای تقویت مهارت شنیداری در دست آماده‌سازی است.</p>
+    </section>
+
+    <!-- TAB 4: PROFILE -->
+    <section id="tab-profile" class="tab-content space-y-6">
+      <div class="bg-slate-800/60 border border-slate-700/80 rounded-3xl p-6 space-y-6">
+        <div class="flex items-center gap-4">
+          <div class="w-16 h-16 bg-gradient-to-tr from-indigo-600 to-violet-500 rounded-2xl flex items-center justify-center text-2xl font-black text-white shadow-lg">
+            ز
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">زبان‌آموز هوشیار</h3>
+            <p class="text-xs text-slate-400">سطح: آلمانی A1</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+            <span class="text-xs text-slate-400">امتیاز کل</span>
+            <p id="profile-score" class="text-2xl font-extrabold text-amber-400 mt-1">۰</p>
+          </div><div class="bg-slate-900/80 p-4 rounded-2xl border border-slate-800 text-center">
+            <span class="text-xs text-slate-400">روزهای متوالی</span>
+            <p class="text-2xl font-extrabold text-emerald-400 mt-1">۱ روز</p>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h4 class="text-sm font-bold text-slate-300">دستاوردهای شما</h4>
+          <div class="flex items-center gap-3 bg-slate-900/50 p-3 rounded-xl border border-slate-800">
+            <div class="p-2 bg-indigo-500/10 text-indigo-400 rounded-lg"><i data-lucide="award" class="w-5 h-5"></i></div>
+            <div>
+              <p class="text-xs font-bold text-white">شروع مسیر</p>
+              <p class="text-[10px] text-slate-400">اولین درس را با موفقیت گذراندید.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
   </main>
 
   <!-- Bottom Navigation -->
   <nav class="bg-slate-800/90 backdrop-blur border-t border-slate-700/80 sticky bottom-0 z-50">
-    <div class="max-w-md mx-auto grid grid-cols-3 text-center py-2.5">
-      <button class="flex flex-col items-center gap-1 text-indigo-400">
+    <div class="max-w-md mx-auto grid grid-cols-4 text-center py-2.5">
+      <button onclick="switchTab('vocab')" id="nav-vocab" class="flex flex-col items-center gap-1 text-indigo-400">
         <i data-lucide="book-open" class="w-5 h-5"></i>
-        <span class="text-xs font-semibold">واژگان</span>
+        <span class="text-[10px] font-semibold">واژگان</span>
       </button>
-      <button class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('practice')" id="nav-practice" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
         <i data-lucide="brain-circuit" class="w-5 h-5"></i>
-        <span class="text-xs font-semibold">تمرین</span>
+        <span class="text-[10px] font-semibold">تمرین تایپ</span>
       </button>
-      <button class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+      <button onclick="switchTab('podcast')" id="nav-podcast" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
+        <i data-lucide="headphones" class="w-5 h-5"></i>
+        <span class="text-[10px] font-semibold">پادکست</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center gap-1 text-slate-400 hover:text-slate-200">
         <i data-lucide="user" class="w-5 h-5"></i>
-        <span class="text-xs font-semibold">پروفایل</span>
+        <span class="text-[10px] font-semibold">پروفایل</span>
       </button>
     </div>
   </nav>
 
-  <!-- App Script -->
   <script>
     const words = [
       { article: "Der", de: "Apfel", fa: "سیب", phonetic: "/ˈapfəl/", example: "Ich esse einen Apfel." },
@@ -145,14 +202,28 @@
     let currentIndex = 0;
     let score = 0;
 
-    // Initialize Lucide icons
     lucide.createIcons();
 
-    // Flip Card Toggle
-    const card = document.getElementById('card');
-    card.addEventListener('click', () => {
-      card.classList.toggle('flipped');
-    });
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => {
+        el.classList.remove('text-indigo-400');
+        el.classList.add('text-slate-400');
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.add('active');
+      const activeNav = document.getElementById(`nav-${tabName}`);
+      activeNav.classList.remove('text-slate-400');
+      activeNav.classList.add('text-indigo-400');
+
+      if(tabName === 'practice') {
+        setupTypingPractice();
+      }
+    }
+
+    function toggleCard() {
+      document.getElementById('card').classList.toggle('flipped');
+    }
 
     function updateCard() {
       const item = words[currentIndex];
@@ -162,12 +233,10 @@
       document.getElementById('phonetic').innerText = item.phonetic;
       document.getElementById('example-sentence').innerText = item.example;
       
-      // Update Progress
       document.getElementById('progress-text').innerText = ${currentIndex + 1} از ${words.length};
       document.getElementById('progress-bar').style.width = ${((currentIndex + 1) / words.length) * 100}%;
 
-      // Reset Flip
-      card.classList.remove('flipped');
+      document.getElementById('card').classList.remove('flipped');
     }
 
     function playAudio() {
@@ -181,10 +250,37 @@
       if (known) {
         score += 10;
         document.getElementById('score').innerText = score;
+        document.getElementById('profile-score').innerText = score;
       }
-      
       currentIndex = (currentIndex + 1) % words.length;
       updateCard();
+    }
+
+    // Typing Practice Logic
+    let currentPracticeWord = {};
+
+    function setupTypingPractice() {
+      currentPracticeWord = words[Math.floor(Math.random() * words.length)];
+      document.getElementById('type-target-fa').innerText = currentPracticeWord.fa;
+      document.getElementById('type-input').value = '';
+      document.getElementById('type-feedback').innerText = '';
+    }
+
+    function checkTyping() {
+      const userInput = document.getElementById('type-input').value.trim().toLowerCase();
+      const feedback = document.getElementById('type-feedback');
+      
+      if (userInput === currentPracticeWord.de.toLowerCase()) {
+        feedback.className = "text-sm font-semibold h-6 text-emerald-400";
+        feedback.innerText = "آفرین! درست تایپ کردی 🎯";
+        score += 15;
+        document.getElementById('score').innerText = score;
+        document.getElementById('profile-score').innerText = score;
+        setTimeout(setupTypingPractice, 1500);
+      } else {
+        feedback.className = "text-sm font-semibold h-6 text-rose-400";
+        feedback.innerText = اشتباه بود. پاسخ درست: ${currentPracticeWord.de};
+      }
     }
   </script>
 </body>
