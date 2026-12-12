@@ -65,12 +65,14 @@ kbd{background:linear-gradient(180deg,#3a3246,#221c2c);border:1px solid #6a5a3a;
   <div id="title" class="overlay">
     <h1>شهره فرش ۳D</h1>
     <h2>فرار از طبقه‌ی منفی ۱</h2>
-    <p class="sub">این بار از چشم خود امیر… توی تاریکی، با یه چراغ‌قوه و ممد پشت سرت!</p>
+    <p class="sub">این بار از چشم خود امیر… توی تاریکی، با یه چراغ‌قوه و پژمان پشت سرت!</p>
     <div class="keys">
       <span><kbd>W A S D</kbd></span><span>حرکت</span>
       <span><kbd>ماوس</kbd> یا <kbd>← →</kbd></span><span>چرخیدن (روی صفحه کلیک کن تا ماوس قفل بشه)</span>
-      <span><kbd>Shift</kbd></span><span>دویدن (ممد صداش رو می‌شنوه!)</span>
+      <span><kbd>Shift</kbd></span><span>دویدن (پژمان صداش رو می‌شنوه!)</span>
       <span><kbd>E</kbd></span><span>بررسی / برداشتن / قایم‌شدن در فرش</span>
+      <span><kbd>F</kbd> یا <kbd>کلیک چپ</kbd></span><span>شوکر: پژمان رو ۲۰ ثانیه بیهوش می‌کنه (۲ ثانیه شارژ)</span>
+      <span><kbd>ماوس بالا/پایین</kbd></span><span>نگاه کردن به بالا و پایین</span>
     </div>
     <button id="startBtn">شروع بازی</button>
     <p class="sub">همه‌ی شخصیت‌ها و ماجراها خیالی‌ان. پیشنهاد: هدفون بذار 🎧</p>
@@ -84,7 +86,7 @@ kbd{background:linear-gradient(180deg,#3a3246,#221c2c);border:1px solid #6a5a3a;
 
   <div id="win" class="overlay hidden">
     <h1>آزاد شدی! 🎉</h1>
-    <p>امیر از در خروج بیرون پرید و ماشینش رو روشن کرد…<br>پشت سرش پژمان  فریاد می‌زد: «فقط امروز! ۹۰ درصد تخفیف!»</p>
+    <p>امیر از در خروج بیرون پرید و ماشینش رو روشن کرد…<br>پشت سرش پژمان فریاد می‌زد: «فقط امروز! ۹۰ درصد تخفیف!»</p>
     <p class="sub" id="winStats"></p>
     <button id="againBtn">بازی دوباره</button>
   </div>
@@ -202,8 +204,8 @@ function bfs(sx,sy,gx,gy){
 /* ---------- State ---------- */
 const P = (tx,ty) => [tx*T+16, ty*T+16];
 const START = P(2,5);
-const player = { x:START[0], y:START[1], r:9, hidden:false, spot:null, ang:0, bob:0 };
-const mamad = { x:0, y:0, r:12, state:'patrol', path:[], lastSeen:null, loseTimer:0, searchTimer:0, repath:0, freeze:0, shoutT:0, shout:'', shoutShow:0, stepT:0 };
+const player = { x:START[0], y:START[1], r:9, hidden:false, spot:null, ang:0, pitch:0, bob:0 };
+const mamad = { x:0, y:0, r:12, state:'patrol', path:[], lastSeen:null, loseTimer:0, searchTimer:0, repath:0, freeze:0, shoutT:0, shout:'', shoutShow:0, stepT:0, stun:0 };
 const inv = { card:false, fuse:false };
 let progress = { note:false, door:false, fuseIn:false, nums:{} };
 let mode = 'title';
@@ -215,22 +217,23 @@ const shouts = ['وایسا آقا امیر!','تخفیف ۹۰ درصد!','کج�
 
 function resetMamad(){
   const s = P(20,2);
-  Object.assign(mamad,{x:s[0],y:s[1],state:'patrol',path:[],lastSeen:null,loseTimer:0,searchTimer:0,repath:0,freeze:3,shoutT:0,shoutShow:0});
+  Object.assign(mamad,{x:s[0],y:s[1],state:'patrol',path:[],lastSeen:null,loseTimer:0,searchTimer:0,repath:0,freeze:3,shoutT:0,shoutShow:0,stun:0}); gunCd=0; zapT=0;
 }
-function resetPlayer(){ player.x=START[0]; player.y=START[1]; player.hidden=false; player.spot=null; player.ang=0; }
+function resetPlayer(){ player.x=START[0]; player.y=START[1]; player.hidden=false; player.spot=null; player.ang=0; player.pitch=0; }
 
 /* ---------- Interactables ---------- */
 const objectiveText = [
-  'دنبال <b>کارت دسترسی</b> بگرد (قفسه‌ی ته اتاق پایین-چپ). مراقب پژمان  باش!',
+  'دنبال <b>کارت دسترسی</b> بگرد (قفسه‌ی ته اتاق پایین-چپ). مراقب پژمان باش!',
   'با کارت، <b>در آبی</b> اتاق اول رو باز کن و برو اتاق بالا-راست.',
-  'روی میز ممد دنبال <b>سرنخ رمز</b> بگرد.',
+  'روی میز پژمان دنبال <b>سرنخ رمز</b> بگرد.',
   'عدد رو از روی <b>فرش‌های</b> اتاق پایین-چپ پیدا کن و <b>رمز در</b> رو بزن.',
   'برو اتاق پایین-راست و <b>فیوز</b> رو پیدا کن.',
   'فیوز رو بذار توی <b>جعبه‌ی برق</b> کنار در خروج و فرار کن!',
   'در خروج باز شد! <b>بدو!</b>'
 ];
 function setObjective(n){ objectiveStep = n; $('objective').innerHTML = '<b>هدف:</b> ' + objectiveText[n]; }
-function updateInv(){
+function updateInv(){ lastHud=''; return;
+  /* legacy */
   const items=[]; if(inv.card) items.push('🔑 کارت آبی'); if(inv.fuse) items.push('⚡ فیوز');
   $('inv').textContent = items.length ? items.join('  ') : 'کوله‌پشتی خالیه';
 }
@@ -244,10 +247,10 @@ const objs = [
  { id:'rug', color:'#b4252c', num:7, name:'قرمز', p:P(9,13), label:'فرش قرمز', act(){ readRug(this); } },
  { id:'rug', color:'#2f6fcf', num:2, name:'آبی', p:P(3,11), label:'فرش آبی', act(){ readRug(this); } },
  { id:'rug', color:'#d8a521', num:5, name:'طلایی', p:P(11,16), label:'فرش طلایی', act(){ readRug(this); } },
- { id:'desk', p:P(15,2), label:'میز ممد', act(){
+ { id:'desk', p:P(15,2), label:'میز پژمان', act(){
      if(!progress.note){ progress.note=true; if(objectiveStep<3) setObjective(3); }
      sfx.pick();
-     showModal('<h2>یادداشت روی میز</h2><p>«رمز در انبار = رنگ فرش‌ها به این ترتیب:<br><b style="color:#ff6a5a">قرمز</b> ← <b style="color:#f0c35a">طلایی</b> ← <b style="color:#6ab0ff">آبی</b><br>(عددِ بافته‌شده روی هر فرش رو بخون!)<br>— ممد، فروشنده‌ی شماره‌ی ۱»</p><button id="mclose">باشه</button>');
+     showModal('<h2>یادداشت روی میز</h2><p>«رمز در انبار = رنگ فرش‌ها به این ترتیب:<br><b style="color:#ff6a5a">قرمز</b> ← <b style="color:#f0c35a">طلایی</b> ← <b style="color:#6ab0ff">آبی</b><br>(عددِ بافته‌شده روی هر فرش رو بخون!)<br>— پژمان، فروشنده‌ی شماره‌ی ۱»</p><button id="mclose">باشه</button>');
  }},
  { id:'keypad', p:P(19,9), sx:19.5, sy:8.7, label:'قفل رمزدار', act(){
      if(progress.door){ toast('در باز شده.'); return; }
@@ -334,7 +337,7 @@ $('dialog').addEventListener('click', nextLine);
 function hide(o){
   const dist=Math.hypot(mamad.x-player.x,mamad.y-player.y);
   if(mamad.state==='chase' && (dist<260 && los(mamad.x,mamad.y,player.x,player.y))){
-    toast('ممد داره می‌بینتت! الان نمی‌تونی قایم بشی.'); sfx.bad(); return;
+    toast('پژمان داره می‌بینتت! الان نمی‌تونی قایم بشی.'); sfx.bad(); return;
   }
   player.hidden=true; player.spot=o; player.x=o.p[0]; player.y=o.p[1];
   toast('قایم شدی. با E بیرون بیا.');
@@ -357,11 +360,13 @@ addEventListener('keydown',e=>{
     return;
   }
   if(mode==='play' && e.code==='KeyE') interact();
+  if(mode==='play' && e.code==='KeyF' && !e.repeat) fire();
 });
 addEventListener('keyup',e=>{ keys[e.code]=false; });
 cv.addEventListener('click',()=>{ if(mode==='play' && !modalOpen && !dialogOpen){ try{ cv.requestPointerLock(); }catch(e){} } });
+cv.addEventListener('mousedown',e=>{ if(e.button===0 && document.pointerLockElement===cv) fire(); });
 document.addEventListener('mousemove',e=>{
-  if(document.pointerLockElement===cv && mode==='play' && !player.hidden && !modalOpen) player.ang += e.movementX*0.0026;
+  if(document.pointerLockElement===cv && mode==='play' && !player.hidden && !modalOpen){ player.ang += e.movementX*0.0026; player.pitch = clamp(player.pitch - e.movementY*0.0022, -.45, .45); }
 });
 function nearest(){
   let best=null, bd=1e9;
@@ -373,6 +378,28 @@ function nearest(){
   return best;
 }
 function interact(){ if(player.hidden){ unhide(); return; } const o=nearest(); if(o) o.act(); }
+
+/* ---------- Stun gun ---------- */
+let gunCd=0, zapT=0, zapHit=false, lastHud='';
+function fire(){
+  if(mode!=='play'||dialogOpen||modalOpen||player.hidden) return;
+  if(gunCd>0){ sfx.bad(); return; }
+  gunCd=2; zapT=.22; zapHit=false;
+  const dx=mamad.x-player.x, dy=mamad.y-player.y, dist=Math.hypot(dx,dy);
+  const fwd=dx*Math.cos(player.ang)+dy*Math.sin(player.ang), side=Math.abs(-dx*Math.sin(player.ang)+dy*Math.cos(player.ang));
+  beep(900,.18,'sawtooth',.09,-700); setTimeout(()=>beep(1400,.08,'square',.05,-900),60);
+  if(fwd>0 && dist<260 && side<18 && mamad.stun<=0 && los(player.x,player.y,mamad.x,mamad.y)){
+    zapHit=true; mamad.stun=20; mamad.state='patrol'; mamad.path=[]; mamad.lastSeen=null; mamad.loseTimer=0; mamad.freeze=0;
+    setTimeout(()=>beep(120,.5,'square',.08,-60),120);
+    toast('⚡ پژمان بیهوش شد! ۲۰ ثانیه وقت داری.');
+  }
+}
+function hudTick(){
+  const items=[]; if(inv.card) items.push('🔑 کارت آبی'); if(inv.fuse) items.push('⚡ فیوز');
+  items.push(gunCd>0?'🔫 شوکر: شارژ '+gunCd.toFixed(1):'🔫 شوکر آماده (F)');
+  if(mamad.stun>0) items.push('😵 پژمان بیهوشه: '+Math.ceil(mamad.stun)+' ثانیه');
+  const t=items.join('  |  '); if(t!==lastHud){ lastHud=t; $('inv').textContent=t; }
+}
 
 /* ---------- Mamad AI ---------- */
 function setMamadPath(x,y){
@@ -400,6 +427,11 @@ function followPath(speed,dt){
   return false;
 }
 function updateMamad(dt){
+  if(mamad.stun>0){
+    mamad.stun-=dt;
+    if(mamad.stun<=0){ mamad.stun=0; mamad.state='search'; mamad.searchTimer=3; mamad.lastSeen={x:player.x,y:player.y}; setMamadPath(player.x,player.y); toast('پژمان به هوش اومد! مراقب باش!'); sfx.alert(); }
+    return;
+  }
   if(mamad.freeze>0){ mamad.freeze-=dt; return; }
   const see=canSee();
   if(see){
@@ -444,7 +476,7 @@ function update(dt){
   time+=dt;
   if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.add('hidden'); }
   // نرم‌کردن افکت تعقیب
-  const wantChase = (mode==='play' && mamad.state==='chase' && mamad.freeze<=0) ? 1 : 0;
+  const wantChase = (mode==='play' && mamad.state==='chase' && mamad.freeze<=0 && mamad.stun<=0) ? 1 : 0;
   chaseK += (wantChase-chaseK)*Math.min(1,dt*3);
   if(mode!=='play' || dialogOpen || modalOpen) return;
   playTime+=dt;
@@ -469,10 +501,10 @@ function update(dt){
   updateMamad(dt);
   if(mode!=='play') return;
   const dm=Math.hypot(player.x-mamad.x,player.y-mamad.y)/T;
-  // لرزش چراغ‌قوه وقتی ممد نزدیکه + لرزش دوربین هنگام تعقیب نزدیک
-  flashFlick = (dm<5 && mamad.freeze<=0) ? (Math.random()<.08*(1-dm/5)*3 ? .25+Math.random()*.5 : 1) : 1;
+  // لرزش چراغ‌قوه وقتی پژمان نزدیکه + لرزش دوربین هنگام تعقیب نزدیک
+  flashFlick = (dm<5 && mamad.freeze<=0 && mamad.stun<=0) ? (Math.random()<.08*(1-dm/5)*3 ? .25+Math.random()*.5 : 1) : 1;
   if(mamad.state==='chase' && dm<4 && mamad.freeze<=0){ const a=(4-dm)*1.4; shakeX=(Math.random()-.5)*a; shakeY=(Math.random()-.5)*a; } else { shakeX*=.6; shakeY*=.6; }
-  if(mamad.freeze<=0){
+  if(mamad.freeze<=0 && mamad.stun<=0){
     mamad.stepT-=dt;
     if(mamad.stepT<=0){ mamad.stepT=mamad.state==='chase'?.28:.5; if(dm<9) sfx.step(clamp(.09*(1-dm/9),.005,.09)); }
     if(mamad.state==='chase'){ heartT-=dt; if(heartT<=0){ heartT=.65; sfx.heart(); } }
@@ -482,7 +514,9 @@ function update(dt){
   if(player.hidden){ pr.textContent='E: بیرون اومدن از فرش'; pr.classList.remove('hidden'); }
   else if(o){ pr.textContent='E: '+o.label; pr.classList.remove('hidden'); }
   else pr.classList.add('hidden');
-  $('danger').classList.toggle('on', mamad.state==='chase' && mamad.freeze<=0);
+  $('danger').classList.toggle('on', mamad.state==='chase' && mamad.freeze<=0 && mamad.stun<=0);
+  if(gunCd>0) gunCd=Math.max(0,gunCd-dt); if(zapT>0) zapT-=dt;
+  hudTick();
 }
 function winGame(){
   mode='win'; sfx.ok(); unlockMouse();
@@ -819,7 +853,7 @@ function drawWorld(){
   const px=player.x/T, py=player.y/T, ang=player.ang;
   const dirX=Math.cos(ang), dirY=Math.sin(ang), planeX=-dirY*FOV, planeY=dirX*FOV;
   const bob=player.hidden?0:Math.sin(player.bob)*(running?3.4:2)*(moving?1:0)*(RH/360);
-  const hor=RH/2+bob;
+  const hor=RH/2+bob+player.pitch*RH*.9;
   const fk=flickerVal(), ck=chaseK;
   const ambR=.03+.08*ck, ambG=.036-.016*ck, ambB=.062-.04*ck;
   const fp=flashFlick*(1+.02*Math.sin(time*13));
@@ -1145,6 +1179,13 @@ function artElevator(){
     g.fillStyle='#10131a'; g.fillRect(112,70,6,20); g.fillStyle='#ff5040'; g.beginPath(); g.arc(115,76,1.6,0,7); g.fill();
   });
 }
+function artMamadKO(){
+  const c=mkCanvas(SW,SH), g=c.getContext('2d');
+  softShadow(g,128,296,110,16,.7);
+  g.save(); g.translate(128,308); g.rotate(Math.PI/2); g.scale(.8,.8); g.translate(-128,-320); g.drawImage(ART.mamad,0,0); g.restore();
+  g.fillStyle='rgba(255,230,120,1)'; g.font='bold 26px sans-serif'; g.textAlign='center'; g.fillText('Zzz',200,150); g.font='bold 18px sans-serif'; g.fillText('★   ★',60,190);
+  return c;
+}
 const ART = {
   mamad:artMamad(false), mamadAngry:artMamad(true),
   card:artCard(false), cardTaken:artCard(true), desk:artDesk(),
@@ -1152,6 +1193,7 @@ const ART = {
   fusebox:artFusebox(false), fuseboxOn:artFusebox(true), elevator:artElevator(),
   rugs:{}, hides:{}
 };
+ART.mamadKO=artMamadKO();
 function glowAt(cx,cy,r,rgb,a){
   if(cx+r<0||cx-r>RW||cy+r<0||cy-r>RH) return;
   lx.globalCompositeOperation='lighter';
@@ -1159,7 +1201,7 @@ function glowAt(cx,cy,r,rgb,a){
   lx.fillRect(cx-r,cy-r,r*2,r*2);
   lx.globalCompositeOperation='source-over';
 }
-let shoutDraw=null;
+let shoutDraw=null, mamadScr=null;
 function drawSprites(px,py,dirX,dirY,planeX,planeY,hor,fk,fp,ambR,ambG,ambB){
   const list=[];
   const add=(x,y,img,s,asp,extra)=>list.push(Object.assign({x,y,img,s,asp,d:(x-px)*(x-px)+(y-py)*(y-py)},extra||{}));
@@ -1177,7 +1219,7 @@ function drawSprites(px,py,dirX,dirY,planeX,planeY,hor,fk,fp,ambR,ambG,ambB){
       ART.hides[o.col]=ART.hides[o.col]||artStandRug(o.col); add(tx,ty,ART.hides[o.col],.9,.55);
     }
   }
-  add(mamad.x/T,mamad.y/T,mamad.state==='chase'?ART.mamadAngry:ART.mamad,.95,.8,{mamad:true});
+  add(mamad.x/T,mamad.y/T,mamad.stun>0?ART.mamadKO:(mamad.state==='chase'?ART.mamadAngry:ART.mamad),.95,.8,{mamad:true});
   list.sort((a,b)=>b.d-a.d);
   const invDet=1/(planeX*dirY-dirX*planeY);
   shoutDraw=null;
@@ -1189,7 +1231,7 @@ function drawSprites(px,py,dirX,dirY,planeX,planeY,hor,fk,fp,ambR,ambG,ambB){
     const wallH=RH/tY, sh=wallH*sp.s, sw=sh*sp.asp;
     const scr=(RW/2)*(1+tX/tY);
     let bottom=hor+wallH/2;
-    if(sp.mamad && mamad.freeze<=0) bottom+=Math.abs(Math.sin(time*(mamad.state==='chase'?11:7)))*-sh*.018;
+    if(sp.mamad && mamad.freeze<=0 && mamad.stun<=0) bottom+=Math.abs(Math.sin(time*(mamad.state==='chase'?11:7)))*-sh*.018;
     const topY=bottom-sh;
     const c0=Math.floor(scr-sw/2), c1=Math.ceil(scr+sw/2);
     if(c1<=0||c0>=RW||c1-c0<1) continue;
@@ -1231,12 +1273,13 @@ function drawSprites(px,py,dirX,dirY,planeX,planeY,hor,fk,fp,ambR,ambG,ambB){
       else if(sp.kind==='keypad') glowAt(scr,topY+sh*.2,sh*.38,progress.door?'80,255,140':'255,70,60',.45);
       else if(sp.kind==='fusebox') glowAt(scr,topY+sh*.4,sh*.7,progress.fuseIn?'80,255,150':'255,200,70',.35);
       else if(sp.kind==='desk') glowAt(scr+sw*.18,topY+sh*.33,sh*.8,'255,220,130',.5);
-      if(sp.mamad && chaseK>.3){
+      if(sp.mamad && chaseK>.3 && mamad.stun<=0){
         const ey=topY+sh*.215;
         glowAt(scr-sw*.085,ey,sh*.07,'255,30,20',.9*chaseK); glowAt(scr+sw*.085,ey,sh*.07,'255,30,20',.9*chaseK);
       }
     }
-    if(sp.mamad && mamad.shoutShow>0 && scr>0 && scr<RW) shoutDraw={x:scr,y:topY-8};
+    if(sp.mamad) mamadScr={x:scr,y:(topY+bottom)/2};
+    if(sp.mamad && mamad.shoutShow>0 && mamad.stun<=0 && scr>0 && scr<RW) shoutDraw={x:scr,y:topY-8};
   }
 }
 
@@ -1263,6 +1306,39 @@ function drawTorch(){
   const f=flashFlick;
   ctx.fillStyle=rgrad(ctx,0,-262,0,0,-262,130,[[0,'rgba(255,238,190,'+.75*f+')'],[.3,'rgba(255,214,140,'+.22*f+')'],[1,'rgba(255,200,120,0)']]); ctx.fillRect(-140,-400,280,280);
   ctx.restore();
+}
+function drawGun(){
+  const bobY=Math.abs(Math.sin(player.bob))*(moving?(running?10:5):0)+Math.sin(time*1.5)*1.5, sway=Math.sin(player.bob*.5)*(moving?6:1);
+  const ready=gunCd<=0, kick=zapT>0?zapT*40:0;
+  ctx.save(); ctx.translate(VW*.17+sway, VH+16+bobY+kick); ctx.rotate(.22);
+  ctx.fillStyle=lgrad(ctx,-40,0,40,0,[[0,'#1a1e30'],[.5,'#323a5a'],[1,'#141728']]); rrect(ctx,-36,-30,72,100,10); ctx.fill();
+  ctx.fillStyle=lgrad(ctx,-30,0,30,0,[[0,'#8e5a3a'],[.5,'#f0c298'],[1,'#a8704c']]); rrect(ctx,-28,-70,56,60,16); ctx.fill();
+  ctx.fillStyle=lgrad(ctx,-24,0,24,0,[[0,'#6a5208'],[.35,'#e6b800'],[.7,'#a88400'],[1,'#3a2c04']]); rrect(ctx,-22,-190,44,130,8); ctx.fill();
+  ctx.fillStyle='#111'; for(let y=-175;y<-110;y+=14) ctx.fillRect(-22,y,44,4);
+  ctx.fillStyle='#16181e'; rrect(ctx,-26,-215,52,34,6); ctx.fill();
+  for(const x of [-14,14]){ ctx.fillStyle=lgrad(ctx,0,-250,0,-210,[[0,'#d8dde8'],[1,'#555a66']]); ctx.fillRect(x-3,-250,6,40); }
+  ctx.fillStyle=ready?'#5dff9c':'#ff5a3a'; ctx.beginPath(); ctx.arc(0,-165,5,0,7); ctx.fill();
+  const ch=1-Math.min(1,gunCd/2); ctx.fillStyle='#08090c'; ctx.fillRect(-16,-150,32,6); ctx.fillStyle=ready?'#5dff9c':'#ffb040'; ctx.fillRect(-16,-150,32*ch,6);
+  ctx.globalCompositeOperation='lighter';
+  const idle=ready?(.35+.3*Math.sin(time*30)):0;
+  if(ready||zapT>0){ ctx.strokeStyle='rgba(140,200,255,'+(zapT>0?1:idle)+')'; ctx.lineWidth=2.5; ctx.beginPath(); ctx.moveTo(-14,-250); for(let i=1;i<6;i++) ctx.lineTo((Math.random()-.5)*10,-250+(Math.random()-.5)*8); ctx.lineTo(14,-250); ctx.stroke();
+    ctx.fillStyle=rgrad(ctx,0,-250,0,0,-250,50,[[0,'rgba(150,210,255,'+(zapT>0?.9:idle*.5)+')'],[1,'rgba(100,160,255,0)']]); ctx.fillRect(-60,-300,120,100); }
+  ctx.restore();
+  if(zapT>0){
+    // صاعقه تا هدف
+    const sx=VW*.17+sway+Math.sin(.22)*-250*.0, sy=VH-240;
+    let ex=VW/2, ey=VH/2;
+    if(zapHit && mamadScr){ const k=VW/RW; ex=mamadScr.x*k; ey=mamadScr.y*k; }
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.lineCap='round';
+    for(const [w,a,c] of [[9,.25,'120,170,255'],[3,.95,'210,235,255']]){
+      ctx.strokeStyle='rgba('+c+','+a*Math.min(1,zapT*6)+')'; ctx.lineWidth=w; ctx.beginPath(); ctx.moveTo(sx,sy);
+      const n=14; for(let i=1;i<n;i++){ const t=i/n; ctx.lineTo(sx+(ex-sx)*t+(Math.random()-.5)*40*(1-t*.3), sy+(ey-sy)*t+(Math.random()-.5)*40*(1-t*.3)); }
+      ctx.lineTo(ex,ey); ctx.stroke();
+    }
+    if(zapHit){ ctx.fillStyle=rgrad(ctx,ex,ey,0,ex,ey,160,[[0,'rgba(160,210,255,.7)'],[1,'rgba(160,210,255,0)']]); ctx.fillRect(ex-160,ey-160,320,320); }
+    ctx.restore();
+    ctx.fillStyle='rgba(150,200,255,'+zapT*.5+')'; ctx.fillRect(0,0,VW,VH);
+  }
 }
 function drawMinimap(){
   const s=5, ox=18, oy=VH-H*s-18;
@@ -1327,7 +1403,7 @@ function render(){
     ctx.fillStyle=lgrad(ctx,0,VH/2-sh-30,0,VH/2-sh,[[0,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.85)']]); ctx.fillRect(0,VH/2-sh-30,VW,30);
     ctx.fillStyle=lgrad(ctx,0,VH/2+sh,0,VH/2+sh+30,[[0,'rgba(0,0,0,.85)'],[1,'rgba(0,0,0,0)']]); ctx.fillRect(0,VH/2+sh,VW,30);
     ctx.fillStyle='rgba(60,10,8,.28)'; ctx.fillRect(0,VH/2-sh,VW,sh*2);
-  } else drawTorch();
+  } else { drawTorch(); drawGun(); }
   drawMinimap();
 }
 
@@ -1376,7 +1452,7 @@ function drawStreet(){
   for(let i=0;i<3;i++){ ART.rugs[rc[i]]=ART.rugs[rc[i]]||artRug(rc[i]); g.drawImage(ART.rugs[rc[i]],0,0,SW,SH,214+i*78,230,92,115); }
   g.fillStyle=lgrad(g,205,192,455,392,[[0,'rgba(255,255,255,.14)'],[.3,'rgba(255,255,255,0)'],[1,'rgba(255,255,255,.04)']]); g.fillRect(205,192,250,200);
   g.strokeStyle='#2a1c14'; g.lineWidth=6; g.strokeRect(205,192,250,200);
-  // در و ممد
+  // در و پژمان
   g.fillStyle=rgrad(g,690,330,10,690,330,200,[[0,'rgba(255,200,120,.55)'],[1,'rgba(255,200,120,0)']]); g.fillRect(490,150,400,330);
   g.fillStyle='#ffd9a0'; g.fillRect(630,190,120,210);
   g.fillStyle=lgrad(g,630,0,750,0,[[0,'rgba(0,0,0,.5)'],[.2,'rgba(0,0,0,0)'],[.8,'rgba(0,0,0,0)'],[1,'rgba(0,0,0,.5)']]); g.fillRect(630,190,120,210);
@@ -1418,12 +1494,12 @@ function drawElevator(){
 }
 const introLines=[
  {s:'street',who:'امیر',t:'… اینجا همون فروشگاه معروفه، «شهره فرش». شنیدم تخفیف‌هاش خیلی خفنه. بریم تو!'},
- {s:'street',who:'ممد',t:'به به! خوش اومدی آقا امیر! انواع فرش دستباف، ماشینی و ابریشم داریم! یه چیزی هم بگم: طبقه‌ی منفی ۱ تخفیف‌هاش دیوونه‌کننده‌ست!'},
- {s:'street',who:'ممد',t:'تعارف نکن، با آسانسور بریم پایین!'},
+ {s:'street',who:'پژمان',t:'به به! خوش اومدی آقا امیر! انواع فرش دستباف، ماشینی و ابریشم داریم! یه چیزی هم بگم: طبقه‌ی منفی ۱ تخفیف‌هاش دیوونه‌کننده‌ست!'},
+ {s:'street',who:'پژمان',t:'تعارف نکن، با آسانسور بریم پایین!'},
  {s:'elevator',who:'',sound:1,t:'(آسانسور راه می‌افته… ویییییی… تق! تق تق تق! چراغ‌ها چشمک می‌زنن و آسانسور وسط راه می‌ایسته!)'},
  {s:'elevator',who:'امیر',t:'چی شد؟! آسانسور خراب شد؟!'},
- {s:'elevator',who:'ممد',t:'هه هه هه… اینجا هیچ‌کس بدون خرید بیرون نمیره آقا امیر! تخفیف فقط برای شماست!'},
- {s:'elevator',who:'امیر',t:'باید از دست ممد فرار کنم، معماها رو حل کنم و از این کارخونه بیرون برم!'}
+ {s:'elevator',who:'پژمان',t:'هه هه هه… اینجا هیچ‌کس بدون خرید بیرون نمیره آقا امیر! تخفیف فقط برای شماست!'},
+ {s:'elevator',who:'امیر',t:'باید از دست پژمان فرار کنم، معماها رو حل کنم و از این کارخونه بیرون برم!'}
 ];
 function startIntro(){
   try{ getAC(); }catch(e){}
@@ -1438,7 +1514,7 @@ function beginPlay(){
   resetPlayer(); resetMamad(); playTime=0; chaseK=0; mode='play';
   $('hud').classList.remove('hidden'); $('cross').classList.remove('hidden'); updateInv(); setObjective(0);
   startAmbient();
-  toast('روی صفحه کلیک کن تا با ماوس بچرخی. با E توی فرش‌های لوله‌شده قایم شو.');
+  toast('کلیک کن تا ماوس قفل بشه. کلیک چپ یا F = شوکر (پژمان ۲۰ ثانیه بیهوش می‌شه). E = قایم شدن.');
 }
 function retry(){
   $('caught').classList.add('hidden');
