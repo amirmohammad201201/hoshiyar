@@ -1,388 +1,817 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>هوشیار | HOSHIYAR</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Vazirmatn', sans-serif; }
-    .card-flip { perspective: 1000px; }
-    .card-inner { transition: transform 0.5s; transform-style: preserve-3d; }
-    .flipped .card-inner { transform: rotateY(180deg); }
-    .card-front, .card-back { backface-visibility: hidden; position: absolute; inset: 0; }
-    .card-back { transform: rotateY(180deg); }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>شهره فرش ۳D | فرار از طبقه‌ی منفی ۱</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#050408;color:#f3e9d2;font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;overflow:hidden}
+#wrap{position:relative;width:min(100vw,calc(100vh*960/540));aspect-ratio:960/540;margin:0 auto;top:50%;transform:translateY(-50%);font-size:calc(var(--u,1)*16px)}
+canvas{width:100%;height:100%;display:block;background:#000;border-radius:6px;cursor:crosshair}
+.overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;background:rgba(8,6,12,.92);padding:2%;gap:.6em;z-index:10}
+.hidden{display:none!important}
+h1{margin:0;font-size:2.4em;color:#f0c35a;text-shadow:0 0 18px #b8471f}
+h2{margin:0;font-size:1.6em;color:#f0c35a}
+p{margin:0;line-height:1.9}
+.sub{color:#cdb98a;font-size:.95em}
+button{font-family:inherit;font-size:1.05em;background:#c9a24a;color:#1b1206;border:0;border-radius:.5em;padding:.5em 1.6em;cursor:pointer;font-weight:bold}
+button:hover{background:#f0c35a}
+.keys{display:grid;grid-template-columns:auto auto;gap:.2em 1.2em;font-size:.88em;color:#d8c9a3;text-align:right}
+kbd{background:#2a2433;border:1px solid #6a5a3a;border-radius:.3em;padding:0 .4em;color:#f0c35a}
+#hud{position:absolute;top:1.2%;right:1.5%;left:1.5%;display:flex;justify-content:space-between;gap:1em;pointer-events:none;z-index:5}
+#objective,#inv{background:rgba(10,8,16,.78);border:1px solid #7a6330;border-radius:.5em;padding:.35em .8em;font-size:.85em}
+#objective b{color:#f0c35a}
+#prompt{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);background:rgba(10,8,16,.85);border:1px solid #c9a24a;border-radius:.5em;padding:.3em 1em;font-size:.9em;z-index:5;pointer-events:none}
+#toast{position:absolute;top:12%;left:50%;transform:translateX(-50%);background:rgba(20,14,8,.92);border:1px solid #f0c35a;border-radius:.5em;padding:.45em 1.2em;font-size:.95em;z-index:6;max-width:80%;text-align:center;pointer-events:none}
+#dialog{position:absolute;left:3%;right:3%;bottom:4%;background:rgba(10,8,16,.94);border:2px solid #c9a24a;border-radius:.7em;padding:.8em 1.2em;z-index:8;cursor:pointer;min-height:5.5em}
+#dwho{color:#f0c35a;font-weight:bold;margin-bottom:.2em}
+#dtext{line-height:1.9}
+#dhint{position:absolute;left:.8em;bottom:.4em;font-size:.7em;color:#9a8a62}
+#modal{position:absolute;inset:0;background:rgba(5,4,8,.78);display:flex;align-items:center;justify-content:center;z-index:9}
+#mbox{background:#1c1626;border:2px solid #c9a24a;border-radius:.8em;padding:1.1em 1.6em;max-width:70%;text-align:center;display:flex;flex-direction:column;gap:.7em;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,3em);gap:.4em;direction:ltr}
+.pad button{padding:.5em 0}
+#screen{background:#06120a;border:2px solid #3aa86a;color:#5dff9c;font-family:monospace;font-size:1.8em;letter-spacing:.4em;width:6em;padding:.1em 0;border-radius:.3em;direction:ltr}
+.shake{animation:sh .35s}
+@keyframes sh{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#danger{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 120px 30px rgba(220,30,30,0);transition:box-shadow .3s;z-index:4;border-radius:6px}
+#danger.on{box-shadow:inset 0 0 120px 30px rgba(220,30,30,.6);animation:pulse .6s infinite alternate}
+@keyframes pulse{from{opacity:.55}to{opacity:1}}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:rgba(255,255,255,.5);z-index:3;pointer-events:none}
+</style>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col justify-between" onload="initApp()">
+<body>
+<div id="wrap">
+  <canvas id="game" width="960" height="540"></canvas>
+  <div id="danger"></div>
+  <div id="cross" class="hidden"></div>
 
-  <!-- Header -->
-  <header class="bg-slate-800 border-b border-slate-700 p-4 sticky top-0 z-50">
-    <div class="max-w-md mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-xl shadow-lg">🦉</div>
-        <div>
-          <h1 class="font-black text-lg leading-none text-white">HOSHIYAR</h1>
-          <span class="text-xs text-indigo-400">آموزش آلمانی</span>
-        </div>
-      </div>
-      <div class="bg-slate-900 px-3 py-1.5 rounded-full border border-slate-700 flex items-center gap-3">
-        <span class="text-amber-400 font-bold text-sm">⚡ <span id="header-score">۰</span></span>
-        <div class="w-px h-4 bg-slate-700"></div>
-        <span class="text-yellow-400 font-bold text-sm">🪙 <span id="header-coins">۰</span></span>
-      </div>
+  <div id="hud" class="hidden">
+    <div id="objective"></div>
+    <div id="inv"></div>
+  </div>
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="dialog" class="hidden">
+    <div id="dwho"></div><div id="dtext"></div><div id="dhint">ادامه: Space / کلیک</div>
+  </div>
+
+  <div id="modal" class="hidden"><div id="mbox"></div></div>
+
+  <div id="title" class="overlay">
+    <h1>شهره فرش ۳D</h1>
+    <h2>فرار از طبقه‌ی منفی ۱</h2>
+    <p class="sub">این بار از چشم خود امیر… توی تاریکی، با یه چراغ‌قوه و ممد پشت سرت!</p>
+    <div class="keys">
+      <span><kbd>W A S D</kbd></span><span>حرکت</span>
+      <span><kbd>ماوس</kbd> یا <kbd>← →</kbd></span><span>چرخیدن (روی صفحه کلیک کن تا ماوس قفل بشه)</span>
+      <span><kbd>Shift</kbd></span><span>دویدن (ممد صداش رو می‌شنوه!)</span>
+      <span><kbd>E</kbd></span><span>بررسی / برداشتن / قایم‌شدن در فرش</span>
     </div>
-  </header>
+    <button id="startBtn">شروع بازی</button>
+    <p class="sub">همه‌ی شخصیت‌ها و ماجراها خیالی‌ان. پیشنهاد: هدفون بذار 🎧</p>
+  </div>
 
-  <!-- Main Content -->
-  <main class="max-w-md mx-auto w-full px-4 py-6 flex-1 flex flex-col justify-center">
+  <div id="caught" class="overlay hidden">
+    <h1 style="color:#ff6a5a">  پژمان گرفتت!</h1>
+    <p>«تخفیف فقط برای شماست آقا امیر! حالا بیا یه فرش بخر!»</p>
+    <button id="retryBtn">دوباره تلاش کن</button>
+  </div>
 
-    <!-- TAB 1: FLASHCARDS -->
-    <section id="tab-vocab" class="tab-content active space-y-6">
-      <div class="space-y-2">
-        <div class="flex justify-between text-xs text-slate-400">
-          <span>پیشرفت واژگان</span>
-          <span id="progress-text">۱ از ۱۵</span>
-        </div>
-        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-          <div id="progress-bar" class="h-full bg-indigo-500 transition-all duration-300 w-1/5"></div>
-        </div>
-      </div>
+  <div id="win" class="overlay hidden">
+    <h1>آزاد شدی! 🎉</h1>
+    <p>امیر از در خروج بیرون پرید و ماشینش رو روشن کرد…<br>پشت سرش ممد فریاد می‌زد: «فقط امروز! ۹۰ درصد تخفیف!»</p>
+    <p class="sub" id="winStats"></p>
+    <button id="againBtn">بازی دوباره</button>
+  </div>
+</div>
 
-      <div id="card" onclick="toggleCard()" class="card-flip w-full h-72 cursor-pointer relative">
-        <div class="card-inner w-full h-full text-center rounded-3xl border border-slate-700 bg-slate-800 p-6 flex flex-col justify-between items-center shadow-2xl">
-          <div class="card-front p-6 flex flex-col justify-between items-center bg-slate-800 rounded-3xl">
-            <span class="text-xs font-bold px-3 py-1 bg-indigo-500/20 text-indigo-300 rounded-full" id="article">Der</span>
-            <div>
-              <h2 class="text-4xl font-black text-white mb-1" id="de-word">Apfel</h2>
-              <p class="text-sm text-slate-400" id="phonetic">/ˈapfəl/</p>
-            </div>
-            <button type="button" onclick="event.stopPropagation(); playAudio();" class="p-3 bg-indigo-600 text-white rounded-full shadow-lg active:scale-90 transition">
-              🔊 پخش تلفظ
-            </button>
-          </div>
-          <div class="card-back p-6 flex flex-col justify-between items-center bg-indigo-950 rounded-3xl border border-indigo-500/30">
-            <span class="text-xs text-slate-400">ترجمه فارسی</span>
-            <div>
-              <h3 class="text-3xl font-bold text-emerald-400 mb-2" id="fa-word">سیب</h3>
-              <p class="text-sm text-slate-300 bg-slate-900/80 p-2.5 rounded-xl border border-slate-800" id="example-sentence">Ich esse einen Apfel.</p>
-            </div>
-            <span class="text-xs text-indigo-300">برای چرخش کلیک کنید</span>
-          </div>
-        </div>
-      </div>
+<script>
+(() => {
+'use strict';
+const T = 32, W = 30, H = 19;
+const VW = 960, VH = 540, NC = 480, CW = VW / NC;
+const cv = $('game'), ctx = cv.getContext('2d');
+function $(id){ return document.getElementById(id); }
+const wrap = $('wrap');
+function fit(){ wrap.style.setProperty('--u', wrap.clientWidth / 960); }
+addEventListener('resize', fit); fit();
+const FONT = 'Vazirmatn, Tahoma, "Segoe UI", sans-serif';
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 
-      <div class="grid grid-cols-2 gap-4"><button type="button" onclick="nextCard(false)" class="py-3 bg-slate-800 border border-slate-700 hover:bg-slate-700 text-rose-400 rounded-2xl font-bold transition active:scale-95">
-          ❌ بلد نبودم
-        </button>
-        <button type="button" onclick="nextCard(true)" class="py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-2xl font-bold shadow-lg transition active:scale-95">
-          ✅ یاد گرفتم (+۱۰⚡ +۲🪙)
-        </button>
-      </div>
-    </section>
+/* ---------- Audio ---------- */
+let ac = null;
+function beep(f, d = .12, type = 'sine', v = .06, slide = 0){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    if(slide) o.frequency.linearRampToValueAtTime(Math.max(20,f + slide), ac.currentTime + d);
+    g.gain.value = v; g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + d);
+    o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  }catch(e){}
+}
+const sfx = {
+  pick(){ beep(660,.1,'triangle'); setTimeout(()=>beep(990,.15,'triangle'),90); },
+  alert(){ beep(220,.35,'sawtooth',.08,-120); },
+  bad(){ beep(140,.3,'square',.06); },
+  ok(){ beep(520,.1); setTimeout(()=>beep(780,.1),100); setTimeout(()=>beep(1040,.2),200); },
+  caught(){ beep(300,.6,'sawtooth',.1,-250); },
+  step(v){ beep(85,.09,'square',v); },
+  heart(){ beep(55,.12,'sine',.12); setTimeout(()=>beep(48,.12,'sine',.1),150); }
+};
 
-    <!-- TAB 2: TYPING PRACTICE -->
-    <section id="tab-practice" class="tab-content space-y-6">
-      <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 text-center space-y-4">
-        <span class="text-xs text-indigo-400 font-bold bg-indigo-500/10 px-3 py-1 rounded-full">تمرین تایپ آلمانی</span>
-        <div>
-          <p class="text-slate-400 text-sm mb-1">معادل آلمانی واژه زیر را بنویسید:</p>
-          <h3 id="type-target-fa" class="text-3xl font-black text-emerald-400">سیب</h3>
-        </div>
-        <input type="text" id="type-input" placeholder="کلمه آلمانی..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-lg text-white focus:outline-none focus:border-indigo-500" dir="ltr" />
-        <button type="button" onclick="checkTyping()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg active:scale-95 transition">
-          بررسی پاسخ (+۱۵⚡ +۵🪙)
-        </button>
-        <p id="type-feedback" class="text-sm font-bold h-6"></p>
-      </div>
-    </section>
+/* ---------- Map ---------- */
+const grid = [];
+for(let y=0;y<H;y++) grid[y] = new Array(W).fill(1);
+function carve(x1,y1,x2,y2){ for(let y=y1;y<=y2;y++) for(let x=x1;x<=x2;x++) grid[y][x]=0; }
+function block(x1,y1,x2,y2){ for(let y=y1;y<=y2;y++) for(let x=x1;x<=x2;x++) grid[y][x]=5; }
+// 0 floor, 1 wall, 2 blue gate, 3 keypad door, 4 exit door, 5 carpet stacks
+function buildMap(){
+  for(let y=0;y<H;y++) grid[y].fill(1);
+  carve(1,1,12,8); carve(14,1,28,8); carve(1,10,12,17); carve(14,10,28,17);
+  grid[9][6]=0; grid[9][7]=0;
+  grid[4][13]=2; grid[5][13]=2;
+  grid[9][20]=3; grid[9][21]=3;
+  grid[14][29]=4; grid[15][29]=4;
+  block(4,3,8,4);
+  block(17,3,19,5); block(23,5,25,6);
+  block(3,12,5,13); block(8,14,10,15);
+  block(17,12,19,13); block(23,14,25,15);
+}
+buildMap();
+const solid  = (tx,ty) => (tx<0||ty<0||tx>=W||ty>=H) ? true : grid[ty][tx]!==0;
+const solidM = (tx,ty) => { if(tx<0||ty<0||tx>=W||ty>=H) return true; const v=grid[ty][tx]; return v===1||v===5||v===4; };
+const blocksSight = (tx,ty) => { if(tx<0||ty<0||tx>=W||ty>=H) return true; const v=grid[ty][tx]; return v===1||v===2||v===3||v===4; };
+function pxSolid(px,py,fm){ const tx=Math.floor(px/T), ty=Math.floor(py/T); return fm?solidM(tx,ty):solid(tx,ty); }
+function collide(x,y,r,fm){ return pxSolid(x-r,y-r,fm)||pxSolid(x+r,y-r,fm)||pxSolid(x-r,y+r,fm)||pxSolid(x+r,y+r,fm); }
+function tryMove(e,dx,dy,r,fm){
+  const nx=e.x+dx; if(!collide(nx,e.y,r,fm)) e.x=nx;
+  const ny=e.y+dy; if(!collide(e.x,ny,r,fm)) e.y=ny;
+}
+function los(x1,y1,x2,y2){
+  const dx=x2-x1, dy=y2-y1, d=Math.hypot(dx,dy), n=Math.ceil(d/8);
+  for(let i=1;i<n;i++){ const px=x1+dx*i/n, py=y1+dy*i/n; if(blocksSight(Math.floor(px/T),Math.floor(py/T))) return false; }
+  return true;
+}
+function roomOf(tx,ty){
+  if(tx<=13 && ty<=9) return 0;
+  if(tx>=13 && ty<=9) return 1;
+  if(tx<=13) return 2;
+  return 3;
+}
+function bfs(sx,sy,gx,gy){
+  if(solidM(gx,gy)) return [];
+  const key=(x,y)=>y*W+x, prev=new Map(), q=[[sx,sy]]; prev.set(key(sx,sy),null);
+  while(q.length){
+    const [x,y]=q.shift();
+    if(x===gx&&y===gy) break;
+    for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const nx=x+dx, ny=y+dy;
+      if(solidM(nx,ny)||prev.has(key(nx,ny))) continue;
+      prev.set(key(nx,ny),[x,y]); q.push([nx,ny]);
+    }
+  }
+  if(!prev.has(key(gx,gy))) return [];
+  const path=[]; let c=[gx,gy];
+  while(c){ path.push(c); c=prev.get(key(c[0],c[1])); }
+  path.reverse(); path.shift();
+  return path;
+}
 
-    <!-- TAB 3: STORE -->
-    <section id="tab-store" class="tab-content space-y-6">
-      <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-6">
-        <div class="text-center">
-          <h2 class="text-2xl font-bold">فروشگاه هوشیار</h2>
-          <p class="text-sm text-slate-400 mt-1">سکه جمع کنید و آیتم بخرید!</p>
-          <div class="mt-4 inline-block bg-slate-900 px-4 py-2 rounded-xl border border-slate-700">
-            موجودی شما: <span class="text-yellow-400 font-bold">🪙 <span id="store-coins">۰</span></span>
-          </div>
-        </div>
+/* ---------- State ---------- */
+const P = (tx,ty) => [tx*T+16, ty*T+16];
+const START = P(2,5);
+const player = { x:START[0], y:START[1], r:9, hidden:false, spot:null, ang:0, bob:0 };
+const mamad = { x:0, y:0, r:12, state:'patrol', path:[], lastSeen:null, loseTimer:0, searchTimer:0, repath:0, freeze:0, shoutT:0, shout:'', shoutShow:0, stepT:0 };
+const inv = { card:false, fuse:false };
+let progress = { note:false, door:false, fuseIn:false, nums:{} };
+let mode = 'title';
+let objectiveStep = 0;
+let time = 0, playTime = 0, moving = false, running = false, heartT = 0;
+const waypoints = [P(6,6),P(10,7),P(6,12),P(10,16),P(3,16),P(16,5),P(25,3),P(26,7),P(20,12),P(26,16),P(16,15),P(12,5)];
+const shouts = ['وایسا آقا امیر!','تخفیف ۹۰ درصد!','کجا؟ فقط امروز!','یه فرش بخر برو!','نرو! قیمت دوستانه!'];
 
-        <div class="space-y-3">
-          <!-- Store Item -->
-          <div class="flex items-center justify-between bg-slate-900/50 p-4 rounded-2xl border border-slate-700">
-            <div class="flex items-center gap-3">
-              <div class="text-3xl">👑</div>
-              <div>
-                <h4 class="font-bold text-sm">اکانت ویژه (VIP)</h4>
-                <p class="text-[10px] text-slate-400">باز شدن تمام دروس سطح A1</p>
-              </div>
-            </div>
-            <button class="bg-slate-800 text-yellow-400 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-600">۱۰۰۰ 🪙</button>
-          </div>
-          <!-- Store Item -->
-          <div class="flex items-center justify-between bg-slate-900/50 p-4 rounded-2xl border border-slate-700">
-            <div class="flex items-center gap-3">
-              <div class="text-3xl">🎴</div>
-              <div>
-                <h4 class="font-bold text-sm">پک ۱۰۰ کلمه جدید</h4>
-                <p class="text-[10px] text-slate-400">کلمات پرکاربرد روزمره</p>
-              </div>
-            </div>
-            <button class="bg-slate-800 text-yellow-400 font-bold py-1.5 px-3 rounded-lg text-xs border border-slate-600">۵۰۰ 🪙</button>
-          </div>
-        </div>
+function resetMamad(){
+  const s = P(20,2);
+  Object.assign(mamad,{x:s[0],y:s[1],state:'patrol',path:[],lastSeen:null,loseTimer:0,searchTimer:0,repath:0,freeze:3,shoutT:0,shoutShow:0});
+}
+function resetPlayer(){ player.x=START[0]; player.y=START[1]; player.hidden=false; player.spot=null; player.ang=0; }
 
-        <!-- Gift Code Section -->
-        <div class="pt-4 border-t border-slate-700 space-y-3">
-          <p class="text-sm font-bold text-center">ثبت کد هدیه</p>
-          <div class="flex gap-2">
-            <input type="text" id="gift-code-input" placeholder="مثال: GIFT100" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3 text-center text-sm focus:outline-none focus:border-indigo-500 uppercase" dir="ltr" />
-            <button type="button" onclick="redeemCode()" class="bg-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold active:scale-95 transition">ثبت</button>
-          </div>
-          <p id="gift-feedback" class="text-xs text-center h-4"></p>
-        </div>
-      </div></section>
+/* ---------- Interactables ---------- */
+const objectiveText = [
+  'دنبال <b>کارت دسترسی</b> بگرد (قفسه‌ی ته اتاق پایین-چپ). مراقب ممد باش!',
+  'با کارت، <b>در آبی</b> اتاق اول رو باز کن و برو اتاق بالا-راست.',
+  'روی میز ممد دنبال <b>سرنخ رمز</b> بگرد.',
+  'عدد رو از روی <b>فرش‌های</b> اتاق پایین-چپ پیدا کن و <b>رمز در</b> رو بزن.',
+  'برو اتاق پایین-راست و <b>فیوز</b> رو پیدا کن.',
+  'فیوز رو بذار توی <b>جعبه‌ی برق</b> کنار در خروج و فرار کن!',
+  'در خروج باز شد! <b>بدو!</b>'
+];
+function setObjective(n){ objectiveStep = n; $('objective').innerHTML = '<b>هدف:</b> ' + objectiveText[n]; }
+function updateInv(){
+  const items=[]; if(inv.card) items.push('🔑 کارت آبی'); if(inv.fuse) items.push('⚡ فیوز');
+  $('inv').textContent = items.length ? items.join('  ') : 'کوله‌پشتی خالیه';
+}
+const numWord = {7:'۷',5:'۵',2:'۲'};
+const objs = [
+ { id:'card', p:P(2,16), label:'قفسه‌ی قدیمی', act(){
+     if(inv.card){ toast('قفسه خالیه.'); return; }
+     inv.card=true; sfx.pick(); updateInv(); setObjective(1);
+     toast('کارت دسترسی آبی پیدا کردی!');
+ }},
+ { id:'rug', color:'#b4252c', num:7, name:'قرمز', p:P(9,13), label:'فرش قرمز', act(){ readRug(this); } },
+ { id:'rug', color:'#2f6fcf', num:2, name:'آبی', p:P(3,11), label:'فرش آبی', act(){ readRug(this); } },
+ { id:'rug', color:'#d8a521', num:5, name:'طلایی', p:P(11,16), label:'فرش طلایی', act(){ readRug(this); } },
+ { id:'desk', p:P(15,2), label:'میز ممد', act(){
+     if(!progress.note){ progress.note=true; if(objectiveStep<3) setObjective(3); }
+     sfx.pick();
+     showModal('<h2>یادداشت روی میز</h2><p>«رمز در انبار = رنگ فرش‌ها به این ترتیب:<br><b style="color:#ff6a5a">قرمز</b> ← <b style="color:#f0c35a">طلایی</b> ← <b style="color:#6ab0ff">آبی</b><br>(عددِ بافته‌شده روی هر فرش رو بخون!)<br>— ممد، فروشنده‌ی شماره‌ی ۱»</p><button id="mclose">باشه</button>');
+ }},
+ { id:'keypad', p:P(19,9), sx:19.5, sy:8.7, label:'قفل رمزدار', act(){
+     if(progress.door){ toast('در باز شده.'); return; }
+     if(!progress.note) toast('قفل رمز داره ولی هنوز سرنخی نداری.');
+     openKeypad();
+ }},
+ { id:'fuse', p:P(22,16), label:'فیوز', act(){
+     if(inv.fuse){ toast('اینجا دیگه چیزی نیست.'); return; }
+     inv.fuse=true; sfx.pick(); updateInv(); setObjective(5);
+     toast('یه فیوز سالم پیدا کردی!');
+ }},
+ { id:'fusebox', p:P(28,13), label:'جعبه‌ی برق', act(){
+     if(progress.fuseIn){ toast('برق وصله. بدو!'); return; }
+     if(!inv.fuse){ toast('جعبه‌ی برق فیوز نداره. یه فیوز لازمه.'); sfx.bad(); return; }
+     progress.fuseIn=true; inv.fuse=false; updateInv(); grid[14][29]=0; grid[15][29]=0;
+     sfx.ok(); setObjective(6); toast('برق وصل شد! در خروج باز شد!');
+     mamad.state='chase'; mamad.freeze=0; mamad.lastSeen={x:player.x,y:player.y}; mamad.loseTimer=0;
+ }},
+ { id:'elevator', p:P(1,3), sx:1.25, sy:3.5, label:'آسانسور', act(){ toast('آسانسور از کار افتاده. هیچ راهی نیست… جز فرار!'); sfx.bad(); }},
+];
+[[2,7],[11,2],[15,7],[27,2],[12,11],[2,10],[15,16],[27,11]].forEach(([x,y],i)=>{
+  objs.push({ id:'hide', col:['#a9362e','#2f5ea8','#3f7f4f','#b78b2a'][i%4], p:P(x,y), label:'قایم‌شدن توی فرشِ لوله‌شده', act(){ hide(this); } });
+});
+function readRug(o){
+  progress.nums[o.name]=o.num; sfx.pick();
+  showModal('<h2>فرش '+o.name+'</h2><p>گوشه‌ی فرش یه عدد بزرگ بافته‌شده:</p><div style="font-size:3em;color:#f0c35a">'+numWord[o.num]+'</div><button id="mclose">باشه</button>');
+}
 
-    <!-- TAB 4: PROFILE / AUTH -->
-    <section id="tab-profile" class="tab-content space-y-6">
-      
-      <!-- User Data View -->
-      <div id="profile-view" class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-6 hidden">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-4">
-            <div class="w-14 h-14 bg-indigo-600 rounded-2xl flex items-center justify-center text-2xl font-black text-white">ز</div>
-            <div>
-              <h3 class="text-lg font-bold text-white truncate w-32" id="profile-email">کاربر هوشیار</h3>
-              <p class="text-xs text-slate-400">سطح: A1 آلمانی</p>
-            </div>
-          </div>
-          <button onclick="logout()" class="text-xs bg-rose-500/10 text-rose-400 px-3 py-1 rounded-lg border border-rose-500/20">خروج</button>
-        </div>
+/* ---------- UI ---------- */
+let toastT = 0;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.remove('hidden'); toastT=3; }
+let modalOpen=false, keypadOpen=false, keypadVal='';
+function unlockMouse(){ try{ if(document.pointerLockElement) document.exitPointerLock(); }catch(e){} }
+function showModal(html){
+  unlockMouse(); modalOpen=true; keypadOpen=false; $('mbox').innerHTML=html; $('modal').classList.remove('hidden');
+  const b=$('mclose'); if(b) b.onclick=closeModal;
+}
+function closeModal(){ modalOpen=false; keypadOpen=false; $('modal').classList.add('hidden'); }
+function openKeypad(){
+  unlockMouse(); keypadVal=''; keypadOpen=true; modalOpen=true;
+  let pad=''; [1,2,3,4,5,6,7,8,9].forEach(n=>pad+='<button data-k="'+n+'">'+n+'</button>');
+  pad+='<button data-k="c">پاک</button><button data-k="0">0</button><button data-k="ok">✔</button>';
+  $('mbox').innerHTML='<h2>قفل رمزدار</h2><div id="screen">---</div><div class="pad">'+pad+'</div><button id="mclose" style="background:#555;color:#eee">بستن (Esc)</button>';
+  $('modal').classList.remove('hidden');
+  $('mbox').querySelectorAll('.pad button').forEach(b=>b.onclick=()=>keypadPress(b.dataset.k));
+  $('mclose').onclick=closeModal;
+  drawKeypad();
+}
+function drawKeypad(){ const s=$('screen'); if(s) s.textContent=(keypadVal+'---').slice(0,3); }
+function keypadPress(k){
+  if(k==='c'){ keypadVal=''; }
+  else if(k==='ok'){ submitCode(); return; }
+  else if(keypadVal.length<3){ keypadVal+=k; beep(500+keypadVal.length*60,.07); }
+  drawKeypad();
+  if(keypadVal.length===3 && k!=='c') setTimeout(submitCode,150);
+}
+function submitCode(){
+  if(!keypadOpen) return;
+  if(keypadVal==='752'){
+    progress.door=true; grid[9][20]=0; grid[9][21]=0; sfx.ok(); closeModal();
+    setObjective(4); toast('کلیک! در باز شد.');
+  } else {
+    sfx.bad(); const m=$('mbox'); m.classList.remove('shake'); void m.offsetWidth; m.classList.add('shake');
+    keypadVal=''; drawKeypad(); toast('رمز اشتباهه! آژیر صداش رو درآورد…');
+    mamad.state='search'; mamad.lastSeen={x:19*T+16,y:8*T+16}; mamad.searchTimer=4; setMamadPath(mamad.lastSeen.x,mamad.lastSeen.y); mamad.freeze=0;
+  }
+}
+/* dialog */
+let dQueue=[], dIdx=0, dCb=null, dialogOpen=false, introScene='street';
+function startDialog(lines, cb){ dQueue=lines; dIdx=0; dCb=cb; dialogOpen=true; showLine(); $('dialog').classList.remove('hidden'); }
+function showLine(){
+  const l=dQueue[dIdx]; introScene=l.s||introScene;
+  $('dwho').textContent=l.who||''; $('dtext').textContent=l.t;
+  if(l.s==='elevator' && l.sound){ beep(180,.6,'sawtooth',.08,-100); setTimeout(()=>beep(90,.4,'square',.08),500); }
+}
+function nextLine(){
+  dIdx++;
+  if(dIdx>=dQueue.length){ dialogOpen=false; $('dialog').classList.add('hidden'); if(dCb) dCb(); }
+  else showLine();
+}
+$('dialog').addEventListener('click', nextLine);
 
-        <div class="grid grid-cols-2 gap-3">
-          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
-            <span class="text-xs text-slate-400">امتیاز کل</span>
-            <p id="profile-score" class="text-2xl font-black text-amber-400 mt-1">۰</p>
-          </div>
-          <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 text-center">
-            <span class="text-xs text-slate-400">سکه طلا</span>
-            <p id="profile-coins" class="text-2xl font-black text-yellow-400 mt-1">۰</p>
-          </div>
-        </div>
-      </div>
+/* ---------- Hide ---------- */
+function hide(o){
+  const dist=Math.hypot(mamad.x-player.x,mamad.y-player.y);
+  if(mamad.state==='chase' && (dist<260 && los(mamad.x,mamad.y,player.x,player.y))){
+    toast('ممد داره می‌بینتت! الان نمی‌تونی قایم بشی.'); sfx.bad(); return;
+  }
+  player.hidden=true; player.spot=o; player.x=o.p[0]; player.y=o.p[1];
+  toast('قایم شدی. با E بیرون بیا.');
+}
+function unhide(){ player.hidden=false; player.spot=null; }
 
-      <!-- Login View -->
-      <div id="login-view" class="bg-slate-800 border border-slate-700 rounded-3xl p-6 space-y-4">
-        <div class="text-center space-y-1">
-          <div class="text-4xl">🔐</div>
-          <h2 class="text-lg font-bold">ورود به حساب کاربری</h2>
-          <p class="text-xs text-slate-400">برای ذخیره همیشگی اطلاعات، وارد شوید</p>
-        </div>
-        <input type="email" id="auth-email" placeholder="ایمیل خود را وارد کنید..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm focus:outline-none focus:border-indigo-500" dir="ltr" />
-        <input type="password" id="auth-password" placeholder="رمز عبور..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-center text-sm focus:outline-none focus:border-indigo-500" dir="ltr" />
-        <button type="button" onclick="login()" class="w-full py-3 bg-indigo-600 text-white rounded-xl font-bold shadow-lg active:scale-95 transition">
-          ثبت‌نام / ورود
-        </button>
-      </div>
+/* ---------- Input ---------- */
+const keys={};
+addEventListener('keydown',e=>{
+  keys[e.code]=true;
+  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
+  if(dialogOpen){ if(['Space','Enter','KeyE'].includes(e.code)) nextLine(); return; }
+  if(modalOpen){
+    if(e.code==='Escape' || (!keypadOpen && ['Enter','Space','KeyE'].includes(e.code))) closeModal();
+    if(keypadOpen){
+      if(/^Digit\d$/.test(e.code)||/^Numpad\d$/.test(e.code)) keypadPress(e.code.slice(-1));
+      if(e.code==='Backspace') keypadPress('c');
+      if(e.code==='Enter'||e.code==='NumpadEnter') submitCode();
+    }
+    return;
+  }
+  if(mode==='play' && e.code==='KeyE') interact();
+});
+addEventListener('keyup',e=>{ keys[e.code]=false; });
+cv.addEventListener('click',()=>{ if(mode==='play' && !modalOpen && !dialogOpen){ try{ cv.requestPointerLock(); }catch(e){} } });
+document.addEventListener('mousemove',e=>{
+  if(document.pointerLockElement===cv && mode==='play' && !player.hidden && !modalOpen) player.ang += e.movementX*0.0026;
+});
+function nearest(){
+  let best=null, bd=1e9;
+  for(const o of objs){
+    if(o.id==='fuse' && inv.fuse) continue;
+    const d=Math.hypot(o.p[0]-player.x,o.p[1]-player.y);
+    if(d<(o.id==='keypad'||o.id==='elevator'?58:46) && d<bd){ best=o; bd=d; }
+  }
+  return best;
+}
+function interact(){ if(player.hidden){ unhide(); return; } const o=nearest(); if(o) o.act(); }
 
-    </section>
+/* ---------- Mamad AI ---------- */
+function setMamadPath(x,y){
+  mamad.path=bfs(Math.floor(mamad.x/T),Math.floor(mamad.y/T),Math.floor(x/T),Math.floor(y/T));
+}
+function pickWaypoint(){ const w=waypoints[Math.floor(Math.random()*waypoints.length)]; setMamadPath(w[0],w[1]); }
+function canSee(){
+  if(player.hidden) return false;
+  const d=Math.hypot(player.x-mamad.x,player.y-mamad.y);
+  const range=(running&&moving)?340:250;
+  if(d>range) return false;
+  return los(mamad.x,mamad.y,player.x,player.y);
+}
+function moveToward(tx,ty,speed,dt){
+  const dx=tx-mamad.x, dy=ty-mamad.y, d=Math.hypot(dx,dy);
+  if(d<2) return true;
+  const s=Math.min(speed*dt,d);
+  tryMove(mamad,dx/d*s,dy/d*s,mamad.r,true);
+  return d<5;
+}
+function followPath(speed,dt){
+  if(!mamad.path.length) return true;
+  const [tx,ty]=mamad.path[0];
+  if(moveToward(tx*T+16,ty*T+16,speed,dt)) mamad.path.shift();
+  return false;
+}
+function updateMamad(dt){
+  if(mamad.freeze>0){ mamad.freeze-=dt; return; }
+  const see=canSee();
+  if(see){
+    if(mamad.state!=='chase'){ mamad.state='chase'; sfx.alert(); sayShout(); }
+    mamad.lastSeen={x:player.x,y:player.y}; mamad.loseTimer=0;
+  }
+  mamad.shoutT-=dt; if(mamad.shoutShow>0) mamad.shoutShow-=dt;
+  if(mamad.state==='chase'){
+    if(!see){
+      mamad.loseTimer+=dt;
+      if(mamad.loseTimer>1.6){ mamad.state='search'; mamad.searchTimer=3; setMamadPath(mamad.lastSeen.x,mamad.lastSeen.y); }
+    }
+    if(see) moveToward(player.x,player.y,150,dt);
+    else {
+      mamad.repath-=dt;
+      if(mamad.repath<=0 || !mamad.path.length){ mamad.repath=.35; setMamadPath(mamad.lastSeen.x,mamad.lastSeen.y); }
+      followPath(150,dt);
+    }
+    if(mamad.shoutT<=0 && see) sayShout();
+  } else if(mamad.state==='search'){
+    if(followPath(110,dt)){
+      mamad.searchTimer-=dt;
+      if(mamad.searchTimer<=0){ mamad.state='patrol'; pickWaypoint(); }
+    }
+  } else {
+    if(!mamad.path.length) pickWaypoint();
+    followPath(84,dt);
+  }
+  const d=Math.hypot(player.x-mamad.x,player.y-mamad.y);
+  if(!player.hidden && d<24) gotCaught();
+  if(player.hidden && player.spot && Math.hypot(player.spot.p[0]-mamad.x,player.spot.p[1]-mamad.y)<30 && mamad.state!=='patrol') gotCaught();
+}
+function sayShout(){ mamad.shout=shouts[Math.floor(Math.random()*shouts.length)]; mamad.shoutT=2.4; mamad.shoutShow=1.8; }
+function gotCaught(){
+  if(mode!=='play') return;
+  mode='caught'; sfx.caught(); unlockMouse();
+  $('caught').classList.remove('hidden'); $('danger').classList.remove('on');
+}
 
-  </main>
+/* ---------- Update ---------- */
+function update(dt){
+  time+=dt;
+  if(toastT>0){ toastT-=dt; if(toastT<=0) $('toast').classList.add('hidden'); }
+  if(mode!=='play' || dialogOpen || modalOpen) return;
+  playTime+=dt;
+  if(keys.ArrowLeft) player.ang-=2.2*dt;
+  if(keys.ArrowRight) player.ang+=2.2*dt;
+  let fw=0, sd=0;
+  if(!player.hidden){
+    if(keys.KeyW||keys.ArrowUp) fw+=1;
+    if(keys.KeyS||keys.ArrowDown) fw-=1;
+    if(keys.KeyD) sd+=1;
+    if(keys.KeyA) sd-=1;
+  }
+  moving=(fw!==0||sd!==0);
+  running=!!(keys.ShiftLeft||keys.ShiftRight);
+  if(moving){
+    const l=Math.hypot(fw,sd); fw/=l; sd/=l;
+    const sp=running?200:125;
+    const c=Math.cos(player.ang), s=Math.sin(player.ang);
+    tryMove(player,(c*fw-s*sd)*sp*dt,(s*fw+c*sd)*sp*dt,player.r,false);
+    player.bob+=dt*(running?13:8);
+  }
+  updateMamad(dt);
+  if(mode!=='play') return;
+  // صدای قدم ممد و ضربان قلب
+  const dm=Math.hypot(player.x-mamad.x,player.y-mamad.y)/T;
+  if(mamad.freeze<=0){
+    mamad.stepT-=dt;
+    if(mamad.stepT<=0){ mamad.stepT=mamad.state==='chase'?.28:.5; if(dm<9) sfx.step(clamp(.09*(1-dm/9),.005,.09)); }
+    if(mamad.state==='chase'){ heartT-=dt; if(heartT<=0){ heartT=.65; sfx.heart(); } }
+  }
+  if(Math.floor(player.x/T)>=29 && grid[14][29]===0) winGame();
+  const o=player.hidden?null:nearest(), pr=$('prompt');
+  if(player.hidden){ pr.textContent='E: بیرون اومدن از فرش'; pr.classList.remove('hidden'); }
+  else if(o){ pr.textContent='E: '+o.label; pr.classList.remove('hidden'); }
+  else pr.classList.add('hidden');
+  $('danger').classList.toggle('on', mamad.state==='chase' && mamad.freeze<=0);
+}
+function winGame(){
+  mode='win'; sfx.ok(); unlockMouse();
+  $('hud').classList.add('hidden'); $('prompt').classList.add('hidden'); $('cross').classList.add('hidden'); $('danger').classList.remove('on');
+  const s=Math.round(playTime); $('winStats').textContent='زمان فرار: '+Math.floor(s/60)+' دقیقه و '+(s%60)+' ثانیه';
+  $('win').classList.remove('hidden');
+}
 
-  <!-- Navigation Bar -->
-  <nav class="bg-slate-800 border-t border-slate-700 sticky bottom-0 z-50">
-    <div class="max-w-md mx-auto grid grid-cols-4 text-center py-3">
-      <button type="button" onclick="switchTab('vocab')" id="nav-vocab" class="text-indigo-400 text-[11px] font-bold">📖 واژگان</button>
-      <button type="button" onclick="switchTab('practice')" id="nav-practice" class="text-slate-400 text-[11px] font-bold">✍️ تمرین</button>
-      <button type="button" onclick="switchTab('store')" id="nav-store" class="text-slate-400 text-[11px] font-bold">🛒 فروشگاه</button>
-      <button type="button" onclick="switchTab('profile')" id="nav-profile" class="text-slate-400 text-[11px] font-bold">👤 پروفایل</button>
-    </div>
-  </nav>
+/* ---------- Sprite art (offscreen) ---------- */
+const SW=128, SH=160;
+function mkSprite(fn){ const c=document.createElement('canvas'); c.width=SW; c.height=SH; const g=c.getContext('2d'); fn(g); return c; }
+function rrect(g,x,y,w,h,r){ g.beginPath(); if(g.roundRect) g.roundRect(x,y,w,h,r); else g.rect(x,y,w,h); }
+function artMamad(angry){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,34,7,0,0,7); g.fill();
+    // پا
+    g.fillStyle='#14161f'; g.fillRect(44,118,15,34); g.fillRect(69,118,15,34);
+    g.fillStyle='#0a0a0a'; g.fillRect(40,146,22,8); g.fillRect(66,146,22,8);
+    // کت
+    g.fillStyle='#252a40'; rrect(g,30,56,68,72,14); g.fill();
+    g.fillStyle='#1a1e30'; g.fillRect(63,60,2,64);
+    // بازوها
+    g.fillStyle='#252a40'; rrect(g,16,60,16,60,8); g.fill(); rrect(g,96,60,16,60,8); g.fill();
+    g.fillStyle='#e0ad82'; g.beginPath(); g.arc(24,124,8,0,7); g.arc(104,124,8,0,7); g.fill();
+    // پیراهن و کراوات
+    g.fillStyle='#f4f4f4'; g.beginPath(); g.moveTo(50,56); g.lineTo(78,56); g.lineTo(64,86); g.fill();
+    g.fillStyle='#c4202a'; g.beginPath(); g.moveTo(60,64); g.lineTo(68,64); g.lineTo(70,100); g.lineTo(64,112); g.lineTo(58,100); g.fill();
+    // سر
+    g.fillStyle='#e0ad82'; g.beginPath(); g.arc(64,34,28,0,7); g.fill();
+    g.fillStyle='#161616'; g.beginPath(); g.arc(64,26,29,Math.PI*1.05,Math.PI*1.95); g.fill();
+    // چشم
+    g.fillStyle='#fff'; g.beginPath(); g.ellipse(53,34,8,6,0,0,7); g.ellipse(75,34,8,6,0,0,7); g.fill();
+    g.fillStyle=angry?'#c00':'#111'; g.beginPath(); g.arc(54,34,3.4,0,7); g.arc(76,34,3.4,0,7); g.fill();
+    // ابرو
+    g.strokeStyle='#161616'; g.lineWidth=4; g.beginPath();
+    if(angry){ g.moveTo(42,21); g.lineTo(60,30); g.moveTo(86,21); g.lineTo(68,30); }
+    else { g.moveTo(44,24); g.lineTo(60,24); g.moveTo(84,24); g.lineTo(68,24); }
+    g.stroke();
+    // سبیل
+    g.fillStyle='#111'; g.beginPath(); g.ellipse(53,50,15,6,-.2,0,7); g.ellipse(75,50,15,6,.2,0,7); g.fill();
+    // دهان
+    g.strokeStyle='#5a1c14'; g.lineWidth=3; g.beginPath();
+    if(angry){ g.moveTo(54,62); g.quadraticCurveTo(64,52,74,62); g.stroke(); g.fillStyle='#4a0d0d'; g.beginPath(); g.ellipse(64,62,8,4,0,0,7); g.fill(); }
+    else { g.arc(64,56,10,Math.PI*.15,Math.PI*.85); g.stroke(); }
+  });
+}
+function artStandRug(col, tall){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,32,7,0,0,7); g.fill();
+    const top = tall?14:44;
+    g.fillStyle=col; rrect(g,36,top,56,152-top,10); g.fill();
+    g.strokeStyle='rgba(0,0,0,.35)'; g.lineWidth=2;
+    for(let y=top+14;y<150;y+=14){ g.beginPath(); g.moveTo(36,y); g.lineTo(92,y); g.stroke(); }
+    g.fillStyle='rgba(246,231,180,.9)';
+    for(let y=top+8;y<146;y+=28){ g.beginPath(); g.moveTo(64,y); g.lineTo(76,y+8); g.lineTo(64,y+16); g.lineTo(52,y+8); g.fill(); }
+    g.fillStyle='#e8d5a0'; g.beginPath(); g.ellipse(64,top+2,28,7,0,0,7); g.fill();
+    g.strokeStyle='#8a6a30'; g.lineWidth=2; g.beginPath(); g.ellipse(64,top+2,16,4,0,0,7); g.stroke();
+  });
+}
+function artRug(col){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,44,8,0,0,7); g.fill();
+    // فرش آویزان روی چوب
+    g.fillStyle='#6a4a2c'; g.fillRect(14,36,100,8); g.fillRect(20,36,6,116); g.fillRect(102,36,6,116);
+    g.fillStyle=col; rrect(g,24,44,80,92,4); g.fill();
+    g.strokeStyle='#f6e7b4'; g.lineWidth=4; g.strokeRect(32,52,64,76);
+    g.fillStyle='rgba(246,231,180,.9)'; g.beginPath(); g.moveTo(64,66); g.lineTo(84,90); g.lineTo(64,114); g.lineTo(44,90); g.fill();
+    g.fillStyle=col; g.beginPath(); g.moveTo(64,78); g.lineTo(74,90); g.lineTo(64,102); g.lineTo(54,90); g.fill();
+    g.fillStyle='#e8d5a0'; for(let x=26;x<104;x+=8) g.fillRect(x,136,4,12);
+  });
+}
+function artCard(taken){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,40,7,0,0,7); g.fill();
+    g.fillStyle='#4a3420'; rrect(g,26,52,76,100,4); g.fill();
+    g.fillStyle='#6a4a2c'; g.fillRect(32,60,64,38); g.fillRect(32,104,64,40);
+    g.fillStyle='#2a1c10'; g.fillRect(58,76,12,6); g.fillRect(58,122,12,6);
+    if(!taken){ g.fillStyle='rgba(106,176,255,.35)'; g.beginPath(); g.arc(64,86,30,0,7); g.fill(); g.fillStyle='#6ab0ff'; rrect(g,50,68,28,18,3); g.fill(); g.fillStyle='#fff'; g.fillRect(54,72,20,3); }
+  });
+}
+function artDesk(){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,48,7,0,0,7); g.fill();
+    g.fillStyle='#5a3a1c'; rrect(g,10,70,108,16,3); g.fill(); g.fillRect(16,86,10,66); g.fillRect(102,86,10,66);
+    g.fillStyle='#e8dcc0'; g.fillRect(42,60,36,12); g.fillStyle='#8a7a5a'; g.fillRect(48,63,24,2); g.fillRect(48,67,18,2);
+    g.fillStyle='#d8a521'; g.fillRect(86,44,8,28); g.fillStyle='#fff3b0'; g.beginPath(); g.arc(90,42,9,0,7); g.fill();
+  });
+}
+function artKeypad(open){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,24,6,0,0,7); g.fill();
+    g.fillStyle='#3a3e48'; g.fillRect(58,90,12,62);
+    g.fillStyle='#1b1f26'; rrect(g,36,24,56,76,6); g.fill();
+    g.fillStyle=open?'#4cff88':'#ff4c4c'; g.fillRect(44,32,40,12);
+    g.fillStyle='#9aa'; for(let i=0;i<3;i++) for(let j=0;j<4;j++) g.fillRect(44+i*14,52+j*11,10,7);
+  });
+}
+function artFuse(){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(255,220,80,.25)'; g.beginPath(); g.arc(64,130,30,0,7); g.fill();
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,14,4,0,0,7); g.fill();
+    g.fillStyle='#e8e8ea'; rrect(g,56,108,16,36,4); g.fill(); g.fillStyle='#d8a521'; g.fillRect(53,104,22,8); g.fillRect(53,140,22,8);
+  });
+}
+function artFusebox(on){
+  return mkSprite(g=>{
+    g.fillStyle='rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(64,152,30,6,0,0,7); g.fill();
+    g.fillStyle='#3a3e48'; g.fillRect(58,96,12,56);
+    g.fillStyle='#6a6f78'; rrect(g,30,30,68,72,6); g.fill(); g.fillStyle='#2a2d33'; g.fillRect(40,42,48,44);
+    if(on){ g.fillStyle='#4cff88'; g.fillRect(56,50,16,28); }
+    else { g.fillStyle='#d8a521'; g.beginPath(); g.moveTo(68,46); g.lineTo(50,68); g.lineTo(62,68); g.lineTo(58,84); g.lineTo(78,60); g.lineTo(66,60); g.fill(); }
+  });
+}
+function artElevator(){
+  return mkSprite(g=>{
+    g.fillStyle='#555a66'; g.fillRect(10,10,108,146);
+    g.fillStyle='#2d3039'; g.fillRect(18,30,92,124); g.fillStyle='#10131a'; g.fillRect(62,30,4,124);
+    g.fillStyle='#ff3b30'; g.fillRect(50,14,28,10);
+    g.fillStyle='#ff8a80'; g.font='bold 18px sans-serif'; g.textAlign='center'; g.fillText('OUT',64,100);
+  });
+}
+const ART = {
+  mamad:artMamad(false), mamadAngry:artMamad(true),
+  card:artCard(false), cardTaken:artCard(true), desk:artDesk(),
+  keypad:artKeypad(false), keypadOpen:artKeypad(true), fuse:artFuse(),
+  fusebox:artFusebox(false), fuseboxOn:artFusebox(true), elevator:artElevator(),
+  rugs:{}, hides:{}
+};
 
-  <script>
-    // گسترش دیتابیس کلمات (۱۵ کلمه پرکاربرد)
-    var words = [
-      { article: "Der", de: "Apfel", fa: "سیب", phonetic: "/ˈapfəl/", example: "Ich esse einen Apfel." },
-      { article: "Das", de: "Buch", fa: "کتاب", phonetic: "/buːx/", example: "Das Buch ist gut." },
-      { article: "Die", de: "Katze", fa: "گربه", phonetic: "/ˈkat͡sə/", example: "Die Katze schläft." },
-      { article: "Der", de: "Tisch", fa: "میز", phonetic: "/tɪʃ/", example: "Der Tisch ist groß." },
-      { article: "Das", de: "Haus", fa: "خانه", phonetic: "/haʊ̯s/", example: "Mein Haus ist schön." },
-      { article: "Der", de: "Hund", fa: "سگ", phonetic: "/hʊnt/", example: "Der Hund bellt laut." },
-      { article: "Das", de: "Auto", fa: "ماشین", phonetic: "/ˈaʊ̯to/", example: "Ich habe ein Auto." },{ article: "Die", de: "Frau", fa: "زن", phonetic: "/fʁaʊ̯/", example: "Die Frau ist nett." },
-      { article: "Der", de: "Mann", fa: "مرد", phonetic: "/man/", example: "Der Mann arbeitet hier." },
-      { article: "Das", de: "Kind", fa: "کودک", phonetic: "/kɪnt/", example: "Das Kind spielt." },
-      { article: "Die", de: "Stadt", fa: "شهر", phonetic: "/ʃtat/", example: "Berlin ist eine Stadt." },
-      { article: "Das", de: "Wasser", fa: "آب", phonetic: "/ˈvasɐ/", example: "Ich trinke Wasser." },
-      { article: "Der", de: "Baum", fa: "درخت", phonetic: "/baʊ̯m/", example: "Der Baum ist grün." },
-      { article: "Das", de: "Brot", fa: "نان", phonetic: "/bʁoːt/", example: "Ich kaufe Brot." },
-      { article: "Die", de: "Milch", fa: "شیر", phonetic: "/mɪlç/", example: "Ich mag Milch." }
-    ];
+/* ---------- Raycasting renderer ---------- */
+const WALL = { 1:[92,88,118], 2:[58,106,165], 3:[154,122,42], 4:[47,122,69] };
+const zbuf = new Float32Array(NC);
+const floorTint = [[90,31,42],[29,82,84],[122,90,40],[42,45,102]];
+function drawView(){
+  const px=player.x/T, py=player.y/T;
+  const ang=player.ang, dirX=Math.cos(ang), dirY=Math.sin(ang);
+  const FOV=0.72, planeX=-dirY*FOV, planeY=dirX*FOV;
+  const bob = player.hidden?0:Math.sin(player.bob)*(running?5:3)*(moving?1:0);
+  const hor = VH/2 + bob;
+  const tint = floorTint[roomOf(Math.floor(px),Math.floor(py))];
+  // سقف و کف
+  let g=ctx.createLinearGradient(0,0,0,hor); g.addColorStop(0,'#040308'); g.addColorStop(1,'#15111d');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,Math.ceil(hor));
+  g=ctx.createLinearGradient(0,hor,0,VH);
+  g.addColorStop(0,'rgb('+(tint[0]*.12|0)+','+(tint[1]*.12|0)+','+(tint[2]*.12|0)+')');
+  g.addColorStop(1,'rgb('+(tint[0]*.55|0)+','+(tint[1]*.55|0)+','+(tint[2]*.55|0)+')');
+  ctx.fillStyle=g; ctx.fillRect(0,Math.floor(hor),VW,VH-Math.floor(hor)+1);
+  // خطوط کاشی کف (پرسپکتیو ساده)
+  ctx.strokeStyle='rgba(240,200,120,.05)'; ctx.lineWidth=1;
+  for(let i=1;i<10;i++){ const y=hor+(VH-hor)*Math.pow(i/10,1.8); ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(VW,y); ctx.stroke(); }
 
-    // سیستم ذخیره‌سازی محلی (LocalStorage)
-    var userData = { score: 0, coins: 0, email: '', isLoggedIn: false, redeemedCodes: [] };
-    var currentIndex = 0;
-    var currentPracticeWord = {};
-
-    function initApp() {
-      // بازیابی اطلاعات ذخیره شده
-      var savedData = localStorage.getItem('hoshiyar_db');
-      if (savedData) {
-        userData = JSON.parse(savedData);
+  const darkBoost = mamad.state==='chase' ? .9 : 1;
+  for(let col=0;col<NC;col++){
+    const camX=2*col/NC-1;
+    const rdx=dirX+planeX*camX, rdy=dirY+planeY*camX;
+    let mx=Math.floor(px), my=Math.floor(py);
+    const ddx=Math.abs(1/(rdx||1e-9)), ddy=Math.abs(1/(rdy||1e-9));
+    let stepX, stepY, sdx, sdy;
+    if(rdx<0){ stepX=-1; sdx=(px-mx)*ddx; } else { stepX=1; sdx=(mx+1-px)*ddx; }
+    if(rdy<0){ stepY=-1; sdy=(py-my)*ddy; } else { stepY=1; sdy=(my+1-py)*ddy; }
+    let side=0, hit=0, guard=0;
+    while(!hit && guard++<64){
+      if(sdx<sdy){ sdx+=ddx; mx+=stepX; side=0; } else { sdy+=ddy; my+=stepY; side=1; }
+      if(mx<0||my<0||mx>=W||my>=H){ hit=1; break; }
+      if(grid[my][mx]!==0) hit=grid[my][mx];
+    }
+    let perp = side===0 ? (mx-px+(1-stepX)/2)/(rdx||1e-9) : (my-py+(1-stepY)/2)/(rdy||1e-9);
+    if(perp<0.05) perp=0.05;
+    zbuf[col]=perp;
+    const lineH=VH/perp, top=hor-lineH/2;
+    let wx = side===0 ? py+perp*rdy : px+perp*rdx; wx-=Math.floor(wx);
+    // نور: چراغ‌قوه + مه
+    let b = clamp(1-perp/9.5,0,1); b=b*b*.95+.04;
+    b *= 1-.3*camX*camX; if(side===1) b*=.8; b*=darkBoost;
+    const x=col*CW;
+    if(hit===5){
+      const cols=[[169,54,46],[47,94,168],[183,139,42],[63,127,79]];
+      const bands=6, bh=lineH/bands;
+      for(let i=0;i<bands;i++){
+        const c=cols[(mx+my+i)%4];
+        ctx.fillStyle='rgb('+(c[0]*b|0)+','+(c[1]*b|0)+','+(c[2]*b|0)+')';
+        ctx.fillRect(x,top+i*bh,CW,Math.ceil(bh)+1);
+        ctx.fillStyle='rgba(0,0,0,.35)'; ctx.fillRect(x,top+i*bh,CW,1.5);
       }
-      updateAllUI();
-      checkAuthStatus();
-    }
-
-    function saveData() {
-      localStorage.setItem('hoshiyar_db', JSON.stringify(userData));
-      updateAllUI();
-    }
-
-    function updateAllUI() {
-      document.getElementById('header-score').innerText = userData.score;
-      document.getElementById('header-coins').innerText = userData.coins;
-      document.getElementById('store-coins').innerText = userData.coins;
-      document.getElementById('profile-score').innerText = userData.score;
-      document.getElementById('profile-coins').innerText = userData.coins;
-      if (userData.isLoggedIn) {
-        document.getElementById('profile-email').innerText = userData.email;
-      }
-    }
-
-    // Auth System
-    function checkAuthStatus() {
-      if (userData.isLoggedIn) {
-        document.getElementById('login-view').classList.add('hidden');
-        document.getElementById('profile-view').classList.remove('hidden');
+    } else {
+      const c=WALL[hit]||WALL[1];
+      let r=c[0],gg=c[1],bl=c[2];
+      if(hit===1 && (((wx*4)%1)<.05)){ r*=.55; gg*=.55; bl*=.55; }
+      ctx.fillStyle='rgb('+(r*b|0)+','+(gg*b|0)+','+(bl*b|0)+')';
+      ctx.fillRect(x,top,CW,lineH+1);
+      if(hit===1){
+        ctx.fillStyle='rgba(0,0,0,.28)';
+        for(let k=1;k<4;k++) ctx.fillRect(x,top+lineH*k/4,CW,1.5);
+        ctx.fillStyle='rgba(255,255,255,.06)'; ctx.fillRect(x,top,CW,2);
       } else {
-        document.getElementById('login-view').classList.remove('hidden');
-        document.getElementById('profile-view').classList.add('hidden');
+        // درها: قاب و دستگیره
+        if(wx<.07||wx>.93){ ctx.fillStyle='rgba(0,0,0,.4)'; ctx.fillRect(x,top,CW,lineH+1); }
+        if(hit===4){
+          ctx.fillStyle='rgba(180,255,200,'+(.35*b+.08)+')'; ctx.fillRect(x,top+lineH*.45,CW,lineH*.08);
+        } else if(wx>.42&&wx<.58){ ctx.fillStyle='rgba(255,230,160,'+(.5*b+.1)+')'; ctx.fillRect(x,top+lineH*.2,CW,lineH*.6); }
       }
     }
-
-    function login() {
-      var emailInput = document.getElementById('auth-email').value;
-      if (emailInput.includes('@')) {
-        userData.email = emailInput;
-        userData.isLoggedIn = true;
-        saveData();
-        checkAuthStatus();
-      } else {
-        alert("لطفاً یک ایمیل معتبر وارد کنید!");
-      }
+  }
+  drawSprites(px,py,dirX,dirY,planeX,planeY,hor);
+}
+function drawSprites(px,py,dirX,dirY,planeX,planeY,hor){
+  const list=[];
+  const add=(x,y,img,s,asp,extra)=>list.push(Object.assign({x,y,img,s,asp,d:(x-px)*(x-px)+(y-py)*(y-py)},extra||{}));
+  for(const o of objs){
+    const tx=(o.sx!==undefined?o.sx:o.p[0]/T), ty=(o.sy!==undefined?o.sy:o.p[1]/T);
+    if(o.id==='card') add(tx,ty,inv.card?ART.cardTaken:ART.card,.62,.8);
+    else if(o.id==='desk') add(tx,ty,ART.desk,.5,1.1);
+    else if(o.id==='keypad') add(tx,ty,progress.door?ART.keypadOpen:ART.keypad,.5,.7);
+    else if(o.id==='fuse'){ if(!inv.fuse) add(tx,ty,ART.fuse,.22,.9); }
+    else if(o.id==='fusebox') add(tx,ty,progress.fuseIn?ART.fuseboxOn:ART.fusebox,.55,.9);
+    else if(o.id==='elevator') add(tx,ty,ART.elevator,.95,.85);
+    else if(o.id==='rug'){ ART.rugs[o.color]=ART.rugs[o.color]||artRug(o.color); add(tx,ty,ART.rugs[o.color],.8,.9); }
+    else if(o.id==='hide'){
+      if(player.hidden && player.spot===o) continue;
+      ART.hides[o.col]=ART.hides[o.col]||artStandRug(o.col,true); add(tx,ty,ART.hides[o.col],.9,.55);
     }
-
-    function logout() {
-      userData.isLoggedIn = false;
-      userData.email = '';
-      saveData();
-      checkAuthStatus();
+  }
+  if(mamad.freeze<=0 || true){
+    add(mamad.x/T,mamad.y/T,mamad.state==='chase'?ART.mamadAngry:ART.mamad,.95,.8,{mamad:true});
+  }
+  list.sort((a,b)=>b.d-a.d);
+  const invDet=1/(planeX*dirY-dirX*planeY);
+  ctx.imageSmoothingEnabled=false;
+  for(const sp of list){
+    const sx=sp.x-px, sy=sp.y-py;
+    const tX=invDet*(dirY*sx-dirX*sy), tY=invDet*(-planeY*sx+planeX*sy);
+    if(tY<=0.2) continue;
+    const wallH=VH/tY, sh=wallH*sp.s, sw=sh*sp.asp/CW*(SW/SH)*1.25;
+    const scr=(NC/2)*(1+tX/tY);
+    const bottom=hor+wallH/2, topY=bottom-sh;
+    const c0=Math.floor(scr-sw/2), c1=Math.ceil(scr+sw/2);
+    let a=clamp(1-tY/10,.06,1); a=a*a*.9+.1; if(sp.mamad) a=Math.max(a,mamad.state==='chase'?.95:.3);
+    ctx.globalAlpha=a;
+    for(let c=Math.max(0,c0);c<Math.min(NC,c1);c++){
+      if(zbuf[c]<tY) continue;
+      const u=Math.floor((c-c0)/(c1-c0)*SW);
+      ctx.drawImage(sp.img,u,0,1,SH,c*CW,topY,CW,sh);
     }
-
-    // Gift Code System
-    function redeemCode() {
-      var code = document.getElementById('gift-code-input').value.trim().toUpperCase();
-      var feedback = document.getElementById('gift-feedback');
-      
-      if (code === 'GIFT100') {
-        if (userData.redeemedCodes.includes(code)) {
-          feedback.className = "text-xs text-center h-4 text-rose-400 mt-2";
-          feedback.innerText = "این کد قبلاً استفاده شده است!";
-        } else {
-          userData.coins += 100;
-          userData.redeemedCodes.push(code);
-          feedback.className = "text-xs text-center h-4 text-emerald-400 mt-2";
-          feedback.innerText = "۱۰۰ سکه با موفقیت دریافت شد! 🎉";
-          saveData();
-        }
-      } else {
-        feedback.className = "text-xs text-center h-4 text-rose-400 mt-2";
-        feedback.innerText = "کد نامعتبر است.";
-      }
+    ctx.globalAlpha=1;
+    if(sp.mamad && mamad.shoutShow>0 && scr>0 && scr<NC){
+      ctx.direction='rtl'; ctx.textAlign='center'; ctx.font='bold 20px '+FONT;
+      ctx.lineWidth=4; ctx.strokeStyle='#000'; ctx.strokeText(mamad.shout,scr*CW,topY-12); ctx.fillStyle='#fff'; ctx.fillText(mamad.shout,scr*CW,topY-12);
     }
+  }
+}
+function drawOverlays(){
+  // وینیت
+  const g=ctx.createRadialGradient(VW/2,VH/2,VH*.25,VW/2,VH/2,VW*.62);
+  g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.78)');
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  if(player.hidden){
+    ctx.fillStyle='rgba(8,6,10,.82)'; ctx.fillRect(0,0,VW,VH);
+    ctx.globalCompositeOperation='destination-out';
+    ctx.fillStyle='#000'; ctx.fillRect(0,VH/2-26,VW,52);
+    ctx.globalCompositeOperation='source-over';
+    // نوار باریک دید از لای فرش دوباره بکش
+    ctx.save(); ctx.beginPath(); ctx.rect(0,VH/2-26,VW,52); ctx.clip(); drawViewOnly(); ctx.restore();
+    ctx.strokeStyle='rgba(0,0,0,.9)'; ctx.lineWidth=3; ctx.strokeRect(0,VH/2-26,VW,52);
+  }
+  // مینی‌مپ
+  const s=4, ox=10, oy=VH-H*s-12;
+  ctx.globalAlpha=.8; ctx.fillStyle='#050408'; ctx.fillRect(ox-3,oy-3,W*s+6,H*s+6);
+  for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+    const v=grid[y][x]; if(v===0) continue;
+    ctx.fillStyle = v===1?'#3a3850':v===2?'#3a6aa5':v===3?'#9a7a2a':v===4?'#2f7a45':'#a9362e';
+    ctx.fillRect(ox+x*s,oy+y*s,s,s);
+  }
+  const mpx=ox+player.x/T*s, mpy=oy+player.y/T*s;
+  ctx.fillStyle='#6ab0ff'; ctx.beginPath(); ctx.arc(mpx,mpy,3,0,7); ctx.fill();
+  ctx.strokeStyle='#6ab0ff'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(mpx,mpy); ctx.lineTo(mpx+Math.cos(player.ang)*8,mpy+Math.sin(player.ang)*8); ctx.stroke();
+  ctx.globalAlpha=1;
+}
+let drawViewOnly=()=>{};
+function render(){
+  drawView(); drawOverlays();
+}
 
-    // Navigation and Tabs
-    function switchTab(tabName) {
-      var tabs = document.querySelectorAll('.tab-content');
-      for (var i = 0; i < tabs.length; i++) {
-        tabs[i].classList.remove('active');
-      }
-      var navBtns = document.querySelectorAll('nav button');
-      for (var j = 0; j < navBtns.length; j++) {
-        navBtns[j].className = "text-slate-400 text-[11px] font-bold";
-      }
+/* ---------- Intro ---------- */
+function drawIntro(){
+  const g=ctx.createLinearGradient(0,0,0,VH);
+  if(introScene==='street'){ g.addColorStop(0,'#0c1030'); g.addColorStop(1,'#2a2550'); }
+  else { g.addColorStop(0,'#070608'); g.addColorStop(1,'#1c1018'); }
+  ctx.fillStyle=g; ctx.fillRect(0,0,VW,VH);
+  ctx.imageSmoothingEnabled=false;
+  if(introScene==='street'){
+    ctx.fillStyle='#1b1a22'; ctx.fillRect(0,400,VW,140);
+    ctx.fillStyle='#3a2a2e'; ctx.fillRect(200,110,560,290);
+    const glow=.75+.25*Math.sin(time*6);
+    ctx.shadowColor='#ff9a3c'; ctx.shadowBlur=24*glow;
+    ctx.direction='rtl'; ctx.textAlign='center'; ctx.font='bold 56px '+FONT; ctx.fillStyle='#ffcf6a'; ctx.fillText('شهره فرش',480,200);
+    ctx.shadowBlur=0; ctx.font='bold 20px '+FONT; ctx.fillStyle='#ff8a80'; ctx.fillText('طبقه‌ی منفی ۱ — تخفیف ویژه!',480,240);
+    ctx.drawImage(ART.mamad,0,0,SW,SH,600,210,190,238);
+    ctx.drawImage(ART.rugs[0]||artRug('#b4252c'),0,0,SW,SH,260,250,150,188);
+  } else {
+    const on=Math.floor(time*4)%3!==0;
+    ctx.fillStyle='#2a2e38'; ctx.fillRect(250,40,460,470); ctx.fillStyle='#10131a'; ctx.fillRect(280,70,400,70);
+    ctx.direction='rtl'; ctx.textAlign='center'; ctx.font='bold 54px '+FONT; ctx.fillStyle=on?'#ff4c4c':'#3a1010'; ctx.fillText('-۱',480,125);
+    ctx.drawImage(ART.mamadAngry,0,0,SW,SH,440,190,260,325);
+    if(on){ ctx.fillStyle='rgba(255,60,40,.12)'; ctx.fillRect(0,0,VW,VH); }
+  }
+}
+const introLines=[
+ {s:'street',who:'امیر',t:'… اینجا همون فروشگاه معروفه، «شهره فرش». شنیدم تخفیف‌هاش خیلی خفنه. بریم تو!'},
+ {s:'street',who:'ممد',t:'به به! خوش اومدی آقا امیر! انواع فرش دستباف، ماشینی و ابریشم داریم! یه چیزی هم بگم: طبقه‌ی منفی ۱ تخفیف‌هاش دیوونه‌کننده‌ست!'},
+ {s:'street',who:'ممد',t:'تعارف نکن، با آسانسور بریم پایین!'},
+ {s:'elevator',who:'',sound:1,t:'(آسانسور راه می‌افته… ویییییی… تق! تق تق تق! چراغ‌ها چشمک می‌زنن و آسانسور وسط راه می‌ایسته!)'},
+ {s:'elevator',who:'امیر',t:'چی شد؟! آسانسور خراب شد؟!'},
+ {s:'elevator',who:'ممد',t:'هه هه هه… اینجا هیچ‌کس بدون خرید بیرون نمیره آقا امیر! تخفیف فقط برای شماست!'},
+ {s:'elevator',who:'امیر',t:'باید از دست ممد فرار کنم، معماها رو حل کنم و از این کارخونه بیرون برم!'}
+];
+function startIntro(){
+  $('title').classList.add('hidden'); $('win').classList.add('hidden'); $('caught').classList.add('hidden');
+  mode='intro'; introScene='street';
+  startDialog(introLines, beginPlay);
+}
+function beginPlay(){
+  $('dialog').classList.add('hidden');
+  progress={note:false,door:false,fuseIn:false,nums:{}};
+  inv.card=false; inv.fuse=false; buildMap();
+  resetPlayer(); resetMamad(); playTime=0; mode='play';
+  $('hud').classList.remove('hidden'); $('cross').classList.remove('hidden'); updateInv(); setObjective(0);
+  toast('روی صفحه کلیک کن تا با ماوس بچرخی. با E توی فرش‌های لوله‌شده قایم شو.');
+}
+function retry(){
+  $('caught').classList.add('hidden');
+  resetPlayer(); resetMamad(); mode='play';
+  toast('دوباره شروع کن! پیشرفتت حفظ شده.');
+}
+$('startBtn').onclick=startIntro;
+$('retryBtn').onclick=retry;
+$('againBtn').onclick=()=>{ $('win').classList.add('hidden'); startIntro(); };
 
-      document.getElementById('tab-' + tabName).classList.add('active');
-      document.getElementById('nav-' + tabName).className = "text-indigo-400 text-[11px] font-bold";
-
-      if (tabName === 'practice' && !currentPracticeWord.de) {
-        setupTypingPractice();
-      }
-    }
-
-    // Flashcard System
-    function toggleCard() {
-      document.getElementById('card').classList.toggle('flipped');
-    }
-
-    function updateCard() {
-      var item = words[currentIndex];
-      document.getElementById('article').innerText = item.article;
-      document.getElementById('de-word').innerText = item.de;
-      document.getElementById('fa-word').innerText = item.fa;
-      document.getElementById('phonetic').innerText = item.phonetic;
-      document.getElementById('example-sentence').innerText = item.example;
-      
-      document.getElementById('progress-text').innerText = (currentIndex + 1) + " از " + words.length;
-      document.getElementById('progress-bar').style.width = (((currentIndex + 1) / words.length) * 100) + "%";
-      document.getElementById('card').classList.remove('flipped');
-    }
-
-    function playAudio() {
-      var word = words[currentIndex].de;
-      var utterance = new SpeechSynthesisUtterance(word);
-      utterance.lang = 'de-DE';
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function nextCard(known) {
-      if (known) {
-        userData.score += 10;
-        userData.coins += 2; // پاداش سکه برای یادگیری کارت
-        saveData();
-      }
-      currentIndex = (currentIndex + 1) % words.length;
-      updateCard();
-    }
-
-    // Typing Practice System
-    function setupTypingPractice() {
-      currentPracticeWord = words[Math.floor(Math.random() * words.length)];
-      document.getElementById('type-target-fa').innerText = currentPracticeWord.fa;
-      document.getElementById('type-input').value = '';
-      document.getElementById('type-feedback').innerText = '';
-    }
-
-    function checkTyping() {
-      var userInput = document.getElementById('type-input').value.trim().toLowerCase();
-      var feedback = document.getElementById('type-feedback');
-      
-      if (userInput === currentPracticeWord.de.toLowerCase()) {
-        feedback.className = "text-sm font-bold h-6 text-emerald-400";
-        feedback.innerText = "آفرین! درست بود 🎯";
-        userData.score += 15;
-        userData.coins += 5; // پاداش سکه برای تایپ صحیح
-        saveData();
-        setTimeout(setupTypingPractice, 1200);
-      } else {
-        feedback.className = "text-sm font-bold h-6 text-rose-400";
-        feedback.innerText = "اشتباه بود! پاسخ: " + currentPracticeWord.de;
-      }
-    }
-  </script>
+/* ---------- Loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  update(dt);
+  ctx.setTransform(1,0,0,1,0,0);
+  if(mode==='title'){ ctx.fillStyle='#050408'; ctx.fillRect(0,0,VW,VH); }
+  else if(mode==='intro'){ drawIntro(); }
+  else { render(); }
+  requestAnimationFrame(loop);
+}
+// نوار دید هنگام قایم‌شدن از همون تابع رندر اصلی استفاده می‌کنه
+drawViewOnly=()=>drawView();
+requestAnimationFrame(loop);
+window.__game={player,mamad,objs,grid,inv,progress,get mode(){return mode;}};
+})();
+</script>
 </body>
 </html>
