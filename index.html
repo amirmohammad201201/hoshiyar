@@ -959,88 +959,109 @@ function drawWorld(){
 function mkSprite(fn){ const c=mkCanvas(SW,SH), g=c.getContext('2d'); g.scale(2,2); fn(g); return c; }
 function artMamad(angry){
   return mkSprite(g=>{
-    softShadow(g,64,152,42,8,.7);
-    // پاها
+    softShadow(g,64,152,44,8,.7);
+    // پاها و کفش چرمی
     for(const x of [44,69]){
-      g.fillStyle=lgrad(g,x,0,x+15,0,[[0,'#0c0e16'],[.45,'#2a3048'],[1,'#0c0e16']]); g.fillRect(x,114,15,36);
-      g.fillStyle='rgba(255,255,255,.08)'; g.fillRect(x+6,116,2,32);
-      g.fillStyle=lgrad(g,0,144,0,155,[[0,'#26262e'],[1,'#050507']]); rrect(g,x-4,145,24,10,4); g.fill();
-      g.fillStyle='rgba(255,255,255,.5)'; g.fillRect(x,146,12,1.5);
+      g.fillStyle=lgrad(g,x,0,x+15,0,[[0,'#16161a'],[.5,'#3a3a44'],[1,'#121216']]); g.fillRect(x,114,15,34);
+      g.fillStyle='rgba(255,255,255,.07)'; g.fillRect(x+6,116,2,30);
+      g.fillStyle=lgrad(g,0,143,0,155,[[0,'#5a3a22'],[1,'#1e120a']]); rrect(g,x-5,144,25,11,5); g.fill();
+      g.fillStyle='rgba(255,230,190,.55)'; g.fillRect(x-1,145.5,13,1.6);
     }
-    // بازوها (پشت)
-    for(const [x,sgn] of [[15,-1],[97,1]]){
-      g.fillStyle=lgrad(g,x,0,x+16,0,[[0,'#171a2c'],[.5,'#323a5a'],[1,'#171a2c']]); rrect(g,x,58,16,62,8); g.fill();
-      g.fillStyle='#f2f2f2'; g.fillRect(x+1,112,14,7);
-      g.fillStyle=rgrad(g,x+8,124,1,x+8,124,9,[[0,'#f0c298'],[1,'#c48e64']]); g.beginPath(); g.arc(x+8,125,8,0,7); g.fill();
+    // آستین‌های تا‌شده و ساعد
+    for(const [x,sg] of [[13,-1],[99,1]]){
+      g.fillStyle=lgrad(g,x,0,x+16,0,[[0,'#cfd0d6'],[.5,'#ffffff'],[1,'#b8bac4']]); rrect(g,x,58,16,40,8); g.fill();
+      g.fillStyle='rgba(0,0,0,.12)'; g.fillRect(x,88,16,3);
+      g.fillStyle=lgrad(g,x,0,x+14,0,[[0,'#b0784e'],[.5,'#e6b488'],[1,'#a06c44']]); rrect(g,x+1,94,14,30,6); g.fill();
+      g.strokeStyle='rgba(40,20,10,.35)'; g.lineWidth=1; for(let k=0;k<5;k++){ g.beginPath(); g.moveTo(x+4,98+k*5); g.lineTo(x+6,99+k*5); g.stroke(); }
+      g.fillStyle=rgrad(g,x+8,128,1,x+8,128,9,[[0,'#f2c8a0'],[1,'#b8805a']]); g.beginPath(); g.arc(x+8,127,8,0,7); g.fill();
     }
-    // ساعت طلایی
-    g.fillStyle='#e0bd54'; g.fillRect(15,110,16,4); g.fillStyle='#fff6c0'; g.fillRect(21,110,4,4);
-    // کت
-    g.fillStyle=lgrad(g,30,0,98,0,[[0,'#1a1e32'],[.25,'#3a4268'],[.5,'#262c48'],[.8,'#343c60'],[1,'#151829']]); rrect(g,30,54,68,76,14); g.fill();
+    g.fillStyle='#e0bd54'; g.fillRect(14,112,14,4); g.fillStyle='#fff6c0'; g.fillRect(19,112,4,4);
+    // جلیقه
+    g.fillStyle=lgrad(g,28,0,100,0,[[0,'#16302a'],[.3,'#2f5c4c'],[.55,'#234a3d'],[.85,'#2c5646'],[1,'#12261f']]); rrect(g,28,54,72,78,16); g.fill();
     g.strokeStyle='rgba(0,0,0,.55)'; g.lineWidth=1.5; g.stroke();
+    g.fillStyle='rgba(255,255,255,.05)'; for(let i=0;i<24;i++){ g.fillRect(32+i*3,58,1,70); }
     // پیراهن
-    g.fillStyle=lgrad(g,50,56,78,92,[[0,'#ffffff'],[1,'#cfd2da']]); g.beginPath(); g.moveTo(49,54); g.lineTo(79,54); g.lineTo(64,92); g.fill();
-    // یقه
-    g.fillStyle='#fff'; g.beginPath(); g.moveTo(49,50); g.lineTo(60,60); g.lineTo(54,66); g.lineTo(44,56); g.fill(); g.beginPath(); g.moveTo(79,50); g.lineTo(68,60); g.lineTo(74,66); g.lineTo(84,56); g.fill();
-    // کراوات
-    g.fillStyle=lgrad(g,58,0,70,0,[[0,'#8a121a'],[.5,'#e03038'],[1,'#7a0f16']]); g.beginPath(); g.moveTo(60,64); g.lineTo(68,64); g.lineTo(71,100); g.lineTo(64,114); g.lineTo(57,100); g.fill();
-    g.fillStyle='#b81a24'; g.beginPath(); g.moveTo(58,60); g.lineTo(70,60); g.lineTo(68,68); g.lineTo(60,68); g.fill();
-    g.strokeStyle='rgba(255,210,120,.5)'; g.lineWidth=1.3; for(let y=76;y<106;y+=8){ g.beginPath(); g.moveTo(58+ (y-76)*.05,y); g.lineTo(70-(y-76)*.05,y+5); g.stroke(); }
-    // یقه‌ی کت
-    g.fillStyle='rgba(255,255,255,.07)'; g.beginPath(); g.moveTo(48,54); g.lineTo(62,96); g.lineTo(52,102); g.lineTo(34,66); g.fill(); g.beginPath(); g.moveTo(80,54); g.lineTo(66,96); g.lineTo(76,102); g.lineTo(94,66); g.fill();
-    g.strokeStyle='rgba(0,0,0,.6)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(48,54); g.lineTo(62,96); g.moveTo(80,54); g.lineTo(66,96); g.stroke();
-    // دکمه‌ها و دستمال جیب
-    g.fillStyle='#e6c25a'; g.beginPath(); g.arc(64,112,2.2,0,7); g.fill(); g.beginPath(); g.arc(64,122,2.2,0,7); g.fill();
-    g.fillStyle='#f6f0e0'; g.beginPath(); g.moveTo(80,86); g.lineTo(92,86); g.lineTo(91,92); g.lineTo(81,92); g.fill();
+    g.fillStyle=lgrad(g,50,54,78,98,[[0,'#ffffff'],[1,'#d2d4dc']]); g.beginPath(); g.moveTo(48,52); g.lineTo(80,52); g.lineTo(64,100); g.fill();
+    g.fillStyle='#fff'; g.beginPath(); g.moveTo(46,48); g.lineTo(60,58); g.lineTo(52,68); g.lineTo(42,56); g.fill(); g.beginPath(); g.moveTo(82,48); g.lineTo(68,58); g.lineTo(76,68); g.lineTo(86,56); g.fill();
+    g.strokeStyle='rgba(0,0,0,.5)'; g.lineWidth=1.3; g.beginPath(); g.moveTo(48,52); g.lineTo(63,100); g.moveTo(80,52); g.lineTo(65,100); g.stroke();
+    // دکمه‌ها
+    for(const y of [106,116,125]){ g.fillStyle='#e8c860'; g.beginPath(); g.arc(64,y,2.3,0,7); g.fill(); g.fillStyle='rgba(255,255,255,.7)'; g.fillRect(63,y-1.5,1.3,1.3); }
+    // متر زرد دور گردن
+    g.lineCap='round';
+    for(const [sx,ex] of [[50,56],[78,72]]){
+      g.strokeStyle='#e8b814'; g.lineWidth=6; g.beginPath(); g.moveTo(sx,50); g.quadraticCurveTo(sx+(sx<64?-4:4),78,ex+(sx<64?-2:2),112); g.stroke();
+      g.strokeStyle='rgba(20,14,0,.75)'; g.lineWidth=5; g.setLineDash([1,3]); g.beginPath(); g.moveTo(sx,50); g.quadraticCurveTo(sx+(sx<64?-4:4),78,ex+(sx<64?-2:2),112); g.stroke(); g.setLineDash([]);
+      g.strokeStyle='rgba(255,255,255,.35)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(sx-1,50); g.quadraticCurveTo(sx+(sx<64?-5:3),78,ex+(sx<64?-3:1),112); g.stroke();
+    }
+    g.lineCap='butt';
+    // زنجیر ساعت جیبی
+    g.strokeStyle='#e6c25a'; g.lineWidth=1.6; g.beginPath(); g.moveTo(88,94); g.quadraticCurveTo(84,80,72,76); g.stroke();
+    g.fillStyle=rgrad(g,88,100,1,88,100,7,[[0,'#fff2b0'],[1,'#b8902a']]); g.beginPath(); g.arc(88,100,6,0,7); g.fill(); g.strokeStyle='#6a4e10'; g.lineWidth=1; g.stroke();
+    g.fillStyle='#2a1c08'; g.fillRect(87.5,96,1,4.5); g.fillRect(88,100,3,1);
     // گردن
-    g.fillStyle=lgrad(g,0,46,0,60,[[0,'#d4a074'],[1,'#8a5a3a']]); g.fillRect(55,44,18,14);
+    g.fillStyle=lgrad(g,0,42,0,58,[[0,'#c88c60'],[1,'#7a4a2a']]); g.fillRect(53,42,22,15);
     // گوش
-    g.fillStyle='#d49a70'; g.beginPath(); g.ellipse(36,36,5.5,8,0,0,7); g.ellipse(92,36,5.5,8,0,0,7); g.fill();
-    g.fillStyle='rgba(120,50,30,.5)'; g.beginPath(); g.ellipse(37,36,2,4,0,0,7); g.ellipse(91,36,2,4,0,0,7); g.fill();
+    g.fillStyle='#d49a70'; g.beginPath(); g.ellipse(35,37,5.5,8.5,0,0,7); g.ellipse(93,37,5.5,8.5,0,0,7); g.fill();
+    g.fillStyle='rgba(120,50,30,.45)'; g.beginPath(); g.ellipse(36,37,2,4.5,0,0,7); g.ellipse(92,37,2,4.5,0,0,7); g.fill();
     // سر
-    g.fillStyle=rgrad(g,56,26,3,64,36,34,angry?[[0,'#ffc8a0'],[.5,'#f0906c'],[1,'#b04a38']]:[[0,'#fadcb4'],[.5,'#e6b080'],[1,'#b98058']]);
-    g.beginPath(); g.ellipse(64,36,27,30,0,0,7); g.fill();
-    // مو
-    g.fillStyle=lgrad(g,0,4,0,28,[[0,'#2a2a30'],[1,'#080808']]); g.beginPath(); g.moveTo(35,34); g.bezierCurveTo(30,4,98,4,93,34); g.bezierCurveTo(90,20,76,16,64,17); g.bezierCurveTo(50,16,38,20,35,34); g.fill();
-    g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(46,14); g.quadraticCurveTo(58,9,72,12); g.stroke();
-    // پیشانی براق
-    g.fillStyle='rgba(255,255,255,.2)'; g.beginPath(); g.ellipse(58,24,9,4,-.2,0,7); g.fill();
+    g.fillStyle=rgrad(g,56,26,3,64,38,36,angry?[[0,'#ffc8a0'],[.5,'#f0906c'],[1,'#a8402e']]:[[0,'#fadcb4'],[.5,'#e2ac7c'],[1,'#a8744c']]);
+    g.beginPath(); g.ellipse(64,37,28,32,0,0,7); g.fill();
+    // موی پرپشت و حالت‌دار با طرّه‌ی خاکستری
+    g.fillStyle=lgrad(g,0,2,0,30,[[0,'#2c2824'],[1,'#0a0908']]);
+    g.beginPath(); g.moveTo(34,40); g.bezierCurveTo(28,10,48,-4,66,0); g.bezierCurveTo(88,-3,102,14,94,40); g.bezierCurveTo(94,28,88,20,80,17); g.bezierCurveTo(74,22,56,22,46,17); g.bezierCurveTo(40,22,36,30,34,40); g.fill();
+    g.fillStyle='rgba(190,190,195,.65)'; g.beginPath(); g.moveTo(34,40); g.bezierCurveTo(33,30,36,24,40,20); g.lineTo(43,26); g.bezierCurveTo(38,30,37,35,37,42); g.fill(); g.beginPath(); g.moveTo(94,40); g.bezierCurveTo(95,30,92,24,88,20); g.lineTo(85,26); g.bezierCurveTo(90,30,91,35,91,42); g.fill();
+    g.strokeStyle='rgba(255,255,255,.3)'; g.lineWidth=1.3; for(let k=0;k<5;k++){ g.beginPath(); g.moveTo(44+k*9,10+k%2*2); g.quadraticCurveTo(52+k*9,2,60+k*9,9); g.stroke(); }
+    // ابروها
+    g.strokeStyle='#14110e'; g.lineWidth=5.5; g.lineCap='round'; g.beginPath();
+    if(angry){ g.moveTo(40,22); g.lineTo(61,31); g.moveTo(88,22); g.lineTo(67,31); }
+    else { g.moveTo(42,26); g.quadraticCurveTo(52,20,61,26); g.moveTo(86,26); g.quadraticCurveTo(76,20,67,26); }
+    g.stroke(); g.lineCap='butt';
     // چشم‌ها
     for(const ex of [52,76]){
-      g.fillStyle='#fff'; g.beginPath(); g.ellipse(ex,35,8,5.8,0,0,7); g.fill();
-      g.strokeStyle='rgba(60,20,10,.7)'; g.lineWidth=1.2; g.stroke();
-      g.fillStyle=angry?'#d01818':'#3a2410'; g.beginPath(); g.arc(ex+(ex<64?1.5:-1.5),35,3.7,0,7); g.fill();
-      g.fillStyle='#000'; g.beginPath(); g.arc(ex+(ex<64?1.5:-1.5),35,1.8,0,7); g.fill();
-      g.fillStyle='rgba(255,255,255,.9)'; g.beginPath(); g.arc(ex+(ex<64?.4:-2.6),33.4,1.1,0,7); g.fill();
-      g.strokeStyle='rgba(30,10,6,.85)'; g.lineWidth=2; g.beginPath(); g.moveTo(ex-8,33); g.quadraticCurveTo(ex,28,ex+8,33); g.stroke();
+      g.fillStyle='#fff'; g.beginPath(); g.ellipse(ex,36,7.6,5.4,0,0,7); g.fill();
+      g.strokeStyle='rgba(60,25,12,.6)'; g.lineWidth=1; g.stroke();
+      const ix=ex+(ex<64?1.2:-1.2);
+      g.fillStyle=angry?'#cf1c14':'#4a2c14'; g.beginPath(); g.arc(ix,36,3.6,0,7); g.fill();
+      g.fillStyle=angry?'#ff7a60':'#8a5a2a'; g.beginPath(); g.arc(ix,36,2.2,0,7); g.fill();
+      g.fillStyle='#000'; g.beginPath(); g.arc(ix,36,1.5,0,7); g.fill();
+      g.fillStyle='rgba(255,255,255,.95)'; g.beginPath(); g.arc(ix-1,34.6,1,0,7); g.fill();
+      g.strokeStyle='rgba(30,12,6,.9)'; g.lineWidth=2; g.beginPath(); g.moveTo(ex-7.6,35); g.quadraticCurveTo(ex,29.5,ex+7.6,35); g.stroke();
+      g.strokeStyle='rgba(110,60,40,.35)'; g.lineWidth=1.2; g.beginPath(); g.moveTo(ex-6,41); g.quadraticCurveTo(ex,43.5,ex+6,41); g.stroke();
     }
-    // ابرو
-    g.strokeStyle='#0c0c0c'; g.lineWidth=5; g.lineCap='round'; g.beginPath();
-    if(angry){ g.moveTo(41,21); g.lineTo(60,30); g.moveTo(87,21); g.lineTo(68,30); }
-    else { g.moveTo(43,25); g.quadraticCurveTo(52,20,60,25); g.moveTo(85,25); g.quadraticCurveTo(76,20,68,25); }
-    g.stroke(); g.lineCap='butt';
     // بینی
-    g.fillStyle='rgba(120,60,36,.35)'; g.beginPath(); g.ellipse(64,47,7,4,0,0,7); g.fill();
-    g.strokeStyle='rgba(120,60,36,.5)'; g.lineWidth=1.8; g.beginPath(); g.moveTo(60,36); g.quadraticCurveTo(57,46,61,48); g.stroke();
-    g.fillStyle='rgba(255,255,255,.25)'; g.beginPath(); g.ellipse(65,41,1.6,5,0,0,7); g.fill();
-    // گونه
-    g.fillStyle='rgba(230,80,60,'+(angry?.35:.22)+')'; g.beginPath(); g.ellipse(44,47,6,4,0,0,7); g.ellipse(84,47,6,4,0,0,7); g.fill();
+    g.fillStyle='rgba(110,55,30,.32)'; g.beginPath(); g.ellipse(64,48,8,4.6,0,0,7); g.fill();
+    g.strokeStyle='rgba(110,55,30,.5)'; g.lineWidth=1.8; g.beginPath(); g.moveTo(60,37); g.quadraticCurveTo(57,46,60,49); g.moveTo(68,38); g.quadraticCurveTo(71,46,68,49); g.stroke();
+    g.fillStyle='rgba(255,255,255,.28)'; g.beginPath(); g.ellipse(64.6,43,1.7,5.5,0,0,7); g.fill();
+    // گونه‌ها
+    g.fillStyle='rgba(230,90,70,'+(angry?.38:.2)+')'; g.beginPath(); g.ellipse(43,48,6,4,0,0,7); g.ellipse(85,48,6,4,0,0,7); g.fill();
+    // ریش پرپشت فرم‌دار (فلفل‌نمکی)
+    g.fillStyle=lgrad(g,0,48,0,90,[[0,'#1c1815'],[.7,'#2a2623'],[1,'#4a4642']]);
+    g.beginPath(); g.moveTo(36,42); g.bezierCurveTo(42,54,50,51,64,53); g.bezierCurveTo(78,51,86,54,92,42); g.bezierCurveTo(96,72,82,90,64,90); g.bezierCurveTo(46,90,32,72,36,42); g.fill();
+    g.strokeStyle='rgba(215,215,220,.55)'; g.lineWidth=1.2; for(let k=0;k<14;k++){ const x=42+k*3.2; g.beginPath(); g.moveTo(x,68+Math.sin(k)*3); g.quadraticCurveTo(x+(k%2?1.5:-1.5),78,x+(64-x)*.15,86+(k%3)); g.stroke(); }
+    g.strokeStyle='rgba(255,255,255,.14)'; g.lineWidth=1; for(let k=0;k<10;k++){ g.beginPath(); g.moveTo(40+k*5.2,58); g.lineTo(42+k*5,80); g.stroke(); }
     // دهان
     if(angry){
-      g.fillStyle='#3a0808'; g.beginPath(); g.ellipse(64,64,11,7.5,0,0,7); g.fill();
-      g.fillStyle='#fff'; g.fillRect(55,58.5,18,4); g.fillStyle='#e8c050'; g.fillRect(68,58.5,3,4);
-      g.fillStyle='#d4505a'; g.beginPath(); g.ellipse(64,69,6,3,0,0,7); g.fill();
+      g.fillStyle='#3a0808'; g.beginPath(); g.ellipse(64,66,11,8,0,0,7); g.fill();
+      g.fillStyle='#fff'; g.fillRect(55,59.5,18,4.2); g.fillStyle='#e8c050'; g.fillRect(68,59.5,3.2,4.2);
+      g.fillStyle='#d4505a'; g.beginPath(); g.ellipse(64,71,6,3,0,0,7); g.fill();
     } else {
-      g.fillStyle='#4a1810'; g.beginPath(); g.moveTo(52,58); g.quadraticCurveTo(64,72,76,58); g.quadraticCurveTo(64,62,52,58); g.fill();
-      g.fillStyle='#fff'; g.beginPath(); g.moveTo(54,59); g.quadraticCurveTo(64,64,74,59); g.quadraticCurveTo(64,62,54,59); g.fill();
+      g.fillStyle='#4a1810'; g.beginPath(); g.moveTo(53,61); g.quadraticCurveTo(64,74,75,61); g.quadraticCurveTo(64,64,53,61); g.fill();
+      g.fillStyle='#fff'; g.beginPath(); g.moveTo(55,62); g.quadraticCurveTo(64,67,73,62); g.quadraticCurveTo(64,64.5,55,62); g.fill();
     }
     // سبیل
-    g.fillStyle=lgrad(g,0,44,0,60,[[0,'#2a2a2a'],[1,'#050505']]);
-    g.beginPath(); g.moveTo(64,50); g.bezierCurveTo(54,45,40,48,34,60); g.bezierCurveTo(44,62,56,60,64,55); g.fill();
-    g.beginPath(); g.moveTo(64,50); g.bezierCurveTo(74,45,88,48,94,60); g.bezierCurveTo(84,62,72,60,64,55); g.fill();
-    g.strokeStyle='rgba(255,255,255,.28)'; g.lineWidth=1.1; g.beginPath(); g.moveTo(60,50); g.quadraticCurveTo(46,50,38,57); g.moveTo(68,50); g.quadraticCurveTo(82,50,90,57); g.stroke();
+    g.fillStyle=lgrad(g,0,48,0,62,[[0,'#2a2623'],[1,'#0e0c0a']]);
+    g.beginPath(); g.moveTo(64,52); g.bezierCurveTo(55,47,43,50,38,59); g.bezierCurveTo(47,62,57,60,64,56); g.fill();
+    g.beginPath(); g.moveTo(64,52); g.bezierCurveTo(73,47,85,50,90,59); g.bezierCurveTo(81,62,71,60,64,56); g.fill();
+    g.strokeStyle='rgba(255,255,255,.25)'; g.lineWidth=1; g.beginPath(); g.moveTo(60,51); g.quadraticCurveTo(47,52,41,58); g.moveTo(68,51); g.quadraticCurveTo(81,52,87,58); g.stroke();
+    // عینک گرد قاب طلایی
+    g.strokeStyle='#d8b450'; g.lineWidth=1.9;
+    g.beginPath(); g.arc(52,36,10,0,7); g.stroke(); g.beginPath(); g.arc(76,36,10,0,7); g.stroke();
+    g.beginPath(); g.moveTo(61.5,34); g.quadraticCurveTo(64,31.5,66.5,34); g.stroke();
+    g.beginPath(); g.moveTo(42,34); g.lineTo(36,33); g.moveTo(86,34); g.lineTo(92,33); g.stroke();
+    g.fillStyle='rgba(190,225,255,.13)'; g.beginPath(); g.arc(52,36,9.2,0,7); g.arc(76,36,9.2,0,7); g.fill();
+    g.fillStyle='rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(47.5,31.5,3,1.4,-.7,0,7); g.ellipse(71.5,31.5,3,1.4,-.7,0,7); g.fill();
     // رگ خشم
-    if(angry){ g.strokeStyle='rgba(150,10,10,.8)'; g.lineWidth=1.6; g.beginPath(); g.moveTo(84,16); g.lineTo(88,22); g.lineTo(84,26); g.lineTo(88,30); g.stroke(); }
+    if(angry){ g.strokeStyle='rgba(150,10,10,.85)'; g.lineWidth=1.7; g.beginPath(); g.moveTo(89,12); g.lineTo(93,18); g.lineTo(89,22); g.lineTo(93,27); g.stroke(); }
   });
 }
 function artStandRug(col){
